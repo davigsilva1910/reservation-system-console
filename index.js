@@ -53,5 +53,4 @@ for(let i = 0; i < agendaHorariosDisponiveis.length; i++) {
   }
 }
 
-// console.log(agendaHorariosDisponiveis[1].HorariosDisponiveis)
 console.log(agendaHorariosDisponiveis)
