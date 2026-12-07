@@ -1,4 +1,5 @@
 import { agendaHorariosDisponiveis } from "./agenda.js"
+import { conversorData } from "./utils.js";
 
 const reservations = [
   {
@@ -108,41 +109,16 @@ const reservations = [
   }
 ];
 
-function conversorData(data) {
-  const date = data.date
-
-  const ano = date.slice(0, 4)
-  const mes = date.slice(5, 7);
-  const dia = date.slice(8, 10)
-  const newDateFormat = `${dia}/${mes}/${ano}`
-  
-  return newDateFormat
-}
-
 for(let i = 0; i < reservations.length; i++) {
   for(let j = 0; j < agendaHorariosDisponiveis.length; j++) {
-    if(agendaHorariosDisponiveis[j].Data === conversorData(reservations[i])) {
+    if(agendaHorariosDisponiveis[j].Data === conversorData(reservations[i].date)) {
       const horariosDisponiveisNaAgendaDoDia = agendaHorariosDisponiveis[j].HorariosDisponiveis
       const indiceHoraInicialDaReserva = horariosDisponiveisNaAgendaDoDia.indexOf(reservations[i].startReservation);
       const indiceHoraFinalDaReserva = horariosDisponiveisNaAgendaDoDia.indexOf(reservations[i].endReservation);
-      // console.log(`A data ${reservations[i].date} está presente na agenda: ${agendaHorariosDisponiveis[j].Data}. O indice do inicio da reserva é ${indiceHoraInicialDaReserva} e o indice do final da reserva é ${indiceHoraFinalDaReserva}`)
       
       horariosDisponiveisNaAgendaDoDia.splice(indiceHoraInicialDaReserva, indiceHoraFinalDaReserva - indiceHoraInicialDaReserva)
     }
   }
 }
-
-
-// for (let i = 0; i < agendaHorariosDisponiveis.length; i++) {
-//   if (agendaHorariosDisponiveis[i].Data === conversorData(reservation1)) {
-//     // console.log(`O indice ${i} tem a mesma data da agenda`)
-//     const horariosDisponiveisNaAgendaDoDia = agendaHorariosDisponiveis[i].HorariosDisponiveis
-
-//     const indiceHoraInicialDaReserva = horariosDisponiveisNaAgendaDoDia.indexOf(reservation1.startReservation);
-//     const indiceHoraFinalDaReserva = horariosDisponiveisNaAgendaDoDia.indexOf(reservation1.endReservation);
-
-
-//   }
-// }
 
 console.log(agendaHorariosDisponiveis)

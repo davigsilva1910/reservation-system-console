@@ -1,4 +1,4 @@
-import { formatHour } from "./utils.js"
+import { formatHour, dataEHoraAtual } from "./utils.js"
 
 const startShift = "08:00:00"
 const endShift = "22:00:00"
@@ -7,13 +7,15 @@ const intervaloMinimoEmMinutos = 30
 let [startH, startM, startS] = startShift.split(":").map(Number);
 let [endH, endM, endS] = endShift.split(":").map(Number);
 
-const hoje = new Date();
+// const hoje = new Date();
 
-const dataAtual = new Date().toLocaleDateString('pt-BR');
+// const dataAtual = new Date().toLocaleDateString('pt-BR');
 
-const horaAtual = new Date().toLocaleTimeString('pt-BR', {
-    timeZone: 'America/Sao_Paulo'
-});
+// const horaAtual = new Date().toLocaleTimeString('pt-BR', {
+//     timeZone: 'America/Sao_Paulo'
+// });
+
+const { agora: hoje, dataAtual, horaAtual } = dataEHoraAtual();
 
 const agendaHorariosDisponiveis = []
 
