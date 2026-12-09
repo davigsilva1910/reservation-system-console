@@ -17,17 +17,6 @@ const reservation = {
   status: "CONFIRMED"
 }
 
-// const hoje = new Date();
-// const dataAtual = new Date().toLocaleDateString('pt-BR');
-
-// const {agora: hoje, dataAtual} = dataEHoraAtual()
-
-// function validateDate(date) {
-//     if(conversorData(date) < dataAtual) {
-//         console.log("Data não pode ser menor que a data atual")
-//     }
-// }
-
 const { agora: hoje, dataAtual } = dataEHoraAtual();
 
 function validateReservation(date) {
@@ -36,14 +25,7 @@ function validateReservation(date) {
     { zone: "America/Sao_Paulo" }
   );
 
-  // const [hora, minuto, segundo] = date.startReservation.split(":").map(Number);
-
-  // dataReserva.setHours(hora, minuto, segundo);
-
-  console.log("A data da reserva é " + dataReserva)
-
   const dataAtual = DateTime.now().setZone("America/Sao_Paulo") // data de hoje
-  console.log("A data atual é " + dataAtual)
 
   if (dataReserva < dataAtual) {
     console.log("Data não pode ser menor que a data atual");
