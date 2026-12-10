@@ -3,16 +3,16 @@ import { DateTime } from "luxon";
 
 const reservation = {
   ID: "99999999-9999-9999-9999-999999999991",
-  createdAt: "2026-12-09T12:42:49.573Z",
+  createdAt: "2026-12-10T12:42:49.573Z",
   createdBy: "anonymous",
-  modifiedAt: "2026-12-09T12:42:49.573Z",
+  modifiedAt: "2026-12-10T12:42:49.573Z",
   modifiedBy: "anonymous",
   room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
   userResponsible_ID: "11111111-1111-1111-1111-111111111111",
-  startReservation: "14:00:00",
-  endReservation: "15:00:00",
+  startReservation: "16:00:00",
+  endReservation: "17:00:00",
   reason: "Daily Team Meeting",
-  date: "2026-12-09",
+  date: "2026-12-10",
   peopleQuantity: 4,
   status: "CONFIRMED"
 }
@@ -20,6 +20,11 @@ const reservation = {
 const { agora: hoje, dataAtual } = dataEHoraAtual();
 
 function validateReservation(date) {
+  if(date.startReservation >= date.endReservation) {
+    console.log("Não é possível fazer a reserva. Horário de início da reserva deve ser menor que o horário que ela termina")
+    return
+  }
+  
   const dataReserva = DateTime.fromISO(
     `${reservation.date}T${reservation.startReservation}`,
     { zone: "America/Sao_Paulo" }
@@ -31,6 +36,14 @@ function validateReservation(date) {
     console.log("Data não pode ser menor que a data atual");
     return
   }
+
+  return {
+    message: "Reserva criada com sucesso",
+    dataReserva: conversorData(date.date),
+    inicioReserva: date.startReservation,
+    fimReserva: date.endReservation
+  }
+  
 }
 
-validateReservation(reservation);
+console.log(validateReservation(reservation));

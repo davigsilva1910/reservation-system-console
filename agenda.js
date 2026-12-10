@@ -3,17 +3,10 @@ import { formatHour, dataEHoraAtual } from "./utils.js"
 const startShift = "08:00:00"
 const endShift = "22:00:00"
 const intervaloMinimoEmMinutos = 30
+const maximoDiasFuturos = 15
 
 let [startH, startM, startS] = startShift.split(":").map(Number);
 let [endH, endM, endS] = endShift.split(":").map(Number);
-
-// const hoje = new Date();
-
-// const dataAtual = new Date().toLocaleDateString('pt-BR');
-
-// const horaAtual = new Date().toLocaleTimeString('pt-BR', {
-//     timeZone: 'America/Sao_Paulo'
-// });
 
 const { agora: hoje, dataAtual, horaAtual } = dataEHoraAtual();
 
@@ -21,7 +14,7 @@ const agendaHorariosDisponiveis = []
 
 const datasDisponiveis = [];
 
-for (let i = 0; i <= 15; i++) {
+for (let i = 0; i <= maximoDiasFuturos; i++) {
     const data = new Date(hoje);
 
     data.setDate(data.getDate() + i);
@@ -64,4 +57,5 @@ for (let i = horariosDisponiveisNoDia.length - 1; i >= 0; i--) {
     }
 }
 
+console.log(agendaHorariosDisponiveis)
 export {agendaHorariosDisponiveis};
