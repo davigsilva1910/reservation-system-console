@@ -90,5 +90,4 @@ for (let i = 0; i < reservations.length; i++) {
     }
   }
 }
-
 console.log(agendaHorariosDisponiveis)
