@@ -102,6 +102,7 @@ const reserva1Validacao = validateReservation(reserva1)
 reservasConfirmadas.push(reserva1Validacao)
 
 
+console.log(reservasConfirmadas)
 
 const reserva2 = reservations[2]
 const reserva2Validacao = validateReservation(reserva2)
