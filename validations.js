@@ -19,23 +19,29 @@ const reservation = {
 
 const { agora: hoje, dataAtual } = dataEHoraAtual();
 
-function validateReservation(date) {
-  if(date.startReservation >= date.endReservation) {
-    console.log("Não é possível fazer a reserva. Horário de início da reserva deve ser menor que o horário que ela termina")
-    return
+function isStartTimeAfterEndTime(start, end) {
+  if (start >= end) {
+    throw new Error("Horário de inicio da reserva não pode ser maior que o horário final da reserva")
   }
-  
+}
+
+function dateCheck(date) {
   const dataReserva = DateTime.fromISO(
-    `${reservation.date}T${reservation.startReservation}`,
+    `${date.date}T${date.startReservation}`,
     { zone: "America/Sao_Paulo" }
   );
 
   const dataAtual = DateTime.now().setZone("America/Sao_Paulo") // data de hoje
 
   if (dataReserva < dataAtual) {
-    console.log("Data não pode ser menor que a data atual");
-    return
+    throw new Error("Data não pode ser menor que a data atual")
   }
+}
+
+export function validateReservation(date) {
+  dataCheck(date)
+
+  isStartTimeAfterEndTime(date.startReservation, date.endReservation)
 
   return {
     message: "Reserva criada com sucesso",
@@ -43,7 +49,6 @@ function validateReservation(date) {
     inicioReserva: date.startReservation,
     fimReserva: date.endReservation
   }
-  
 }
 
 console.log(validateReservation(reservation));

@@ -1,5 +1,6 @@
 import { agendaHorariosDisponiveis } from "./agenda.js"
 import { conversorData } from "./utils.js";
+import {validateReservation} from './validations.js'
 
 const reservations = [
   {
@@ -40,8 +41,8 @@ const reservations = [
     modifiedBy: "anonymous",
     room_ID: "cccccccc-cccc-cccc-cccc-cccccccccccc",
     userResponsible_ID: "55555555-5555-5555-5555-555555555555",
-    startReservation: "16:00:00",
-    endReservation: "18:00:00",
+    startReservation: "09:00:00",
+    endReservation: "11:00:00",
     reason: "Architecture Review",
     date: "2026-12-11",
     peopleQuantity: 12,
@@ -90,4 +91,23 @@ for (let i = 0; i < reservations.length; i++) {
     }
   }
 }
-console.log(agendaHorariosDisponiveis)
+
+const reservasConfirmadas = [] 
+
+const reserva1 = reservations[1]
+
+// console.log(reserva1.date)
+const reserva1Validacao = validateReservation(reserva1)
+
+reservasConfirmadas.push(reserva1Validacao)
+
+
+
+const reserva2 = reservations[2]
+const reserva2Validacao = validateReservation(reserva2)
+reservasConfirmadas.push(reserva2Validacao)
+
+console.log(reservasConfirmadas)
+
+// console.log("Reserva 1: " + reserva1Validacao.message)
+// console.log(agendaHorariosDisponiveis)

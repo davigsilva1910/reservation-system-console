@@ -57,5 +57,5 @@ for (let i = horariosDisponiveisNoDia.length - 1; i >= 0; i--) {
     }
 }
 
-console.log(agendaHorariosDisponiveis)
+// console.log(agendaHorariosDisponiveis)
 export {agendaHorariosDisponiveis};
