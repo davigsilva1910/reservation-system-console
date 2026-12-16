@@ -1,6 +1,14 @@
 import { agendaHorariosDisponiveis } from "./agenda.js"
 import { conversorData } from "./utils.js";
-import {validateReservation} from './validations.js'
+import { validateReservation } from './validations.js'
+import { DateTime } from "luxon";
+
+function diasAPartirDeHoje(dias) {
+  return DateTime.now()
+    .setZone("America/Sao_Paulo")
+    .plus({ days: dias })
+    .toISODate()
+}
 
 const reservations = [
   {
@@ -14,7 +22,7 @@ const reservations = [
     startReservation: "13:30:00",
     endReservation: "15:00:00",
     reason: "Client Presentation",
-    date: "2026-12-10",
+    date: diasAPartirDeHoje(1),
     peopleQuantity: 8,
     status: "CONFIRMED"
   },
@@ -29,7 +37,7 @@ const reservations = [
     startReservation: "08:00:00",
     endReservation: "09:30:00",
     reason: "Daily Standup",
-    date: "2026-12-11",
+    date: diasAPartirDeHoje(2),
     peopleQuantity: 5,
     status: "CONFIRMED"
   },
@@ -44,7 +52,7 @@ const reservations = [
     startReservation: "09:00:00",
     endReservation: "11:00:00",
     reason: "Architecture Review",
-    date: "2026-12-11",
+    date: diasAPartirDeHoje(2),
     peopleQuantity: 12,
     status: "CONFIRMED"
   },
@@ -59,7 +67,7 @@ const reservations = [
     startReservation: "19:00:00",
     endReservation: "21:00:00",
     reason: "Training Session",
-    date: "2026-12-12",
+    date: diasAPartirDeHoje(3),
     peopleQuantity: 15,
     status: "CONFIRMED"
   },
@@ -74,7 +82,7 @@ const reservations = [
     startReservation: "14:00:00",
     endReservation: "15:30:00",
     reason: "Project Kickoff",
-    date: "2026-12-13",
+    date: diasAPartirDeHoje(4),
     peopleQuantity: 10,
     status: "CONFIRMED"
   }
@@ -92,23 +100,21 @@ for (let i = 0; i < reservations.length; i++) {
   }
 }
 
-const reservasConfirmadas = [] 
+const reservasConfirmadas = []
 
-const reserva1 = reservations[1]
+function tentarCriarReserva(reserva) {
+  try {
+    const resultado = validateReservation(reserva)
+    reservasConfirmadas.push(resultado)
+    console.log(`${resultado.message} (${resultado.dataReserva} ${resultado.inicioReserva}-${resultado.fimReserva})`)
+  } catch (erro) {
+    console.log(`Reserva ${reserva.ID} recusada: ${erro.message}`)
+  }
+}
+for (const reserva of reservations) {
+  tentarCriarReserva(reserva)
 
-// console.log(reserva1.date)
-const reserva1Validacao = validateReservation(reserva1)
-
-reservasConfirmadas.push(reserva1Validacao)
-
-
+}
 console.log(reservasConfirmadas)
 
-const reserva2 = reservations[2]
-const reserva2Validacao = validateReservation(reserva2)
-reservasConfirmadas.push(reserva2Validacao)
 
-console.log(reservasConfirmadas)
-
-// console.log("Reserva 1: " + reserva1Validacao.message)
-// console.log(agendaHorariosDisponiveis)
