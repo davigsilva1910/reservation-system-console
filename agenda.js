@@ -97,14 +97,6 @@ for (let i = 0; i < rooms.length; i++) {
 }
 
 // Exibe todas as agendas
-console.log(agendaHorariosDisponiveis);
-
-// Consulta a agenda da sala 101
-const agendaSala101 = agendaHorariosDisponiveis.find(
-    agenda => agenda.roomNumber === 101
-);
-
-console.log("Agenda da sala 101:");
-console.log(agendaSala101);
+console.dir(agendaHorariosDisponiveis, { depth: null });
 
 export { agendaHorariosDisponiveis, gerarAgenda };
