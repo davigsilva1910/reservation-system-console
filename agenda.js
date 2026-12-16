@@ -1,61 +1,110 @@
-import { formatHour, dataEHoraAtual } from "./utils.js"
+import { formatHour, dataEHoraAtual } from "./utils.js";
+import { rooms } from "./room.js";
 
-const startShift = "08:00:00"
-const endShift = "22:00:00"
-const intervaloMinimoEmMinutos = 30
-const maximoDiasFuturos = 15
-
-let [startH, startM, startS] = startShift.split(":").map(Number);
-let [endH, endM, endS] = endShift.split(":").map(Number);
+const intervaloMinimoEmMinutos = 30;
+const maximoDiasFuturos = 15;
 
 const { agora: hoje, dataAtual, horaAtual } = dataEHoraAtual();
 
-const agendaHorariosDisponiveis = []
-
+const agendaHorariosDisponiveis = [];
 const datasDisponiveis = [];
 
+// Gera as datas disponíveis
 for (let i = 0; i <= maximoDiasFuturos; i++) {
     const data = new Date(hoje);
 
     data.setDate(data.getDate() + i);
 
     datasDisponiveis.push(
-        data.toLocaleDateString('pt-BR')
+        data.toLocaleDateString("pt-BR")
     );
 }
 
-for (let i = 0; i < datasDisponiveis.length; i++) {
+// Gera a agenda individual de uma sala
+function gerarAgenda(roomID, roomNumber, startShift, endShift) {
 
-    let [h, m, s] = startShift.split(":").map(Number);
+    const agendaSala = {
+        room_ID: roomID,
+        roomNumber: roomNumber,
+        schedule: []
+    };
 
-    const horariosDisponiveis = [startShift];
+    for (let i = 0; i < datasDisponiveis.length; i++) {
 
-    while (horariosDisponiveis[horariosDisponiveis.length - 1] < endShift) {
+        let [h, m, s] = startShift.split(":").map(Number);
 
-        m += intervaloMinimoEmMinutos;
+        const horariosDisponiveis = [startShift];
 
-        if (m >= 60) {
-            h += Math.floor(m / 60);
-            m = m % 60;
+        while (
+            horariosDisponiveis[horariosDisponiveis.length - 1] < endShift
+        ) {
+
+            m += intervaloMinimoEmMinutos;
+
+            if (m >= 60) {
+                h += Math.floor(m / 60);
+                m = m % 60;
+            }
+
+            const novoHorario = formatHour(h, m, s);
+
+            // Impede horários posteriores ao fechamento
+            if (novoHorario > endShift) {
+                break;
+            }
+
+            horariosDisponiveis.push(novoHorario);
         }
 
-        horariosDisponiveis.push(formatHour(h, m, s));
+        // Remove horários passados apenas no dia atual
+        if (datasDisponiveis[i] === dataAtual) {
+
+            for (let j = horariosDisponiveis.length - 1; j >= 0; j--) {
+
+                if (horariosDisponiveis[j] <= horaAtual) {
+                    horariosDisponiveis.splice(j, 1);
+                }
+            }
+        }
+
+        agendaSala.schedule.push({
+            Data: datasDisponiveis[i],
+            HorariosDisponiveis: horariosDisponiveis
+        });
     }
 
-    agendaHorariosDisponiveis.push({
-        Data: datasDisponiveis[i],
-        HorariosDisponiveis: horariosDisponiveis
-    });
+    return agendaSala;
 }
 
-const agendaDoDia = agendaHorariosDisponiveis[0]
-const horariosDisponiveisNoDia = agendaDoDia.HorariosDisponiveis
+// Gera as agendas de todas as salas disponíveis
+for (let i = 0; i < rooms.length; i++) {
 
-for (let i = horariosDisponiveisNoDia.length - 1; i >= 0; i--) {
-    if (horariosDisponiveisNoDia[i] <= horaAtual) {
-        horariosDisponiveisNoDia.splice(i, 1);
+    const room = rooms[i];
+
+    // Ignora salas em manutenção ou inativas
+    if (room.status !== "AVAILABLE") {
+        continue;
     }
+
+    const agendaSala = gerarAgenda(
+        room.ID,
+        room.number,
+        room.openHour,
+        room.closeHour
+    );
+
+    agendaHorariosDisponiveis.push(agendaSala);
 }
 
-// console.log(agendaHorariosDisponiveis)
-export {agendaHorariosDisponiveis};
+// Exibe todas as agendas
+console.log(agendaHorariosDisponiveis);
+
+// Consulta a agenda da sala 101
+const agendaSala101 = agendaHorariosDisponiveis.find(
+    agenda => agenda.roomNumber === 101
+);
+
+console.log("Agenda da sala 101:");
+console.log(agendaSala101);
+
+export { agendaHorariosDisponiveis, gerarAgenda };
