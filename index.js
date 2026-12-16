@@ -124,5 +124,7 @@ for (const reserva of reservations) {
 console.log(reservasConfirmadas)
 const sala101 = agendaHorariosDisponiveis.find((a) => a.roomNumber === 101)
 console.log(sala101.schedule[2])
+const sala202 = agendaHorariosDisponiveis.find((b) => b.roomNumber === 202)
+console.log(sala202.schedule[3])
 
 
