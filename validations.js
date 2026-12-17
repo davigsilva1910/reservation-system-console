@@ -1,8 +1,7 @@
-import { conversorData, dataEHoraAtual } from "./utils.js";
 import { DateTime } from "luxon";
 import {createdReservations} from "./reservations.js"
-
-const { agora: hoje, dataAtual } = dataEHoraAtual();
+import {rooms} from "./room.js"
+import {conversorData} from "./utils.js"
 
 function isStartTimeAfterEndTime(start, end) {
   if (start >= end) {
@@ -10,14 +9,12 @@ function isStartTimeAfterEndTime(start, end) {
   }
 }
 
-function dateCheck(date) {
+function dateCheck(reserva) {
   const dataReserva = DateTime.fromISO(
-    `${date.date}T${date.startReservation}`,
+    `${reserva.date}T${reserva.startReservation}`,
     { zone: "America/Sao_Paulo" }
   );
-
   const dataAtual = DateTime.now().setZone("America/Sao_Paulo") // data de hoje
-
   if (dataReserva < dataAtual) {
     throw new Error("Data não pode ser menor que a data atual")
   }
@@ -30,7 +27,6 @@ function reservationOverlap(reserva) {
     const horaFinalReservaConfirmada = createdReservations[i].endReservation
     const salaReservaConfirmada = createdReservations[i].room_ID
     const dataReservaConfirmada = createdReservations[i].date
-  
     if (
       reserva.startReservation < horaFinalReservaConfirmada &&
       reserva.endReservation > horaInicioReservaConfirmada &&
@@ -42,19 +38,31 @@ function reservationOverlap(reserva) {
   }
 }
 
+function validateRoomCapacity (reserva) {
+    // acha a sala
+    const sala = rooms.find(room => room.ID === reserva.room_ID)
+    if (!sala) {
+        throw new Error("Sala não encontrada")
+    }
+    if (!Number.isInteger(reserva.peopleQuantity) || reserva.peopleQuantity <= 0) {
+        throw new Error ("A quantidade de pessoas deve ser um número inteiro positvo")
+    }
+    // compara a quantidade de pessoas da reserva com a capacidade da sala
+    if (reserva.peopleQuantity > sala.capacity) {
+        throw new Error ("A quantidade de pessoas da reserva ultrapassa a capacidade da sala")
+    }
+}
 
-
-export function validateReservation(date) {
-  dateCheck(date)
-  
-  isStartTimeAfterEndTime(date.startReservation, date.endReservation)
-
-  reservationOverlap(date)
+export function validateReservation(reserva) {
+  dateCheck(reserva)
+  isStartTimeAfterEndTime(reserva.startReservation, reserva.endReservation)
+  reservationOverlap(reserva)
+  validateRoomCapacity(reserva)
 
   return {
     message: "Reserva criada com sucesso",
-    dataReserva: conversorData(date.date),
-    inicioReserva: date.startReservation,
-    fimReserva: date.endReservation
+    dataReserva: conversorData(reserva.date),
+    inicioReserva: reserva.startReservation,
+    fimReserva: reserva.endReservation
   }
 }

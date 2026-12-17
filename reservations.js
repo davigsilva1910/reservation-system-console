@@ -44,71 +44,32 @@ export const createdReservations = [
 export const reservations = [
 
   {
-    ID: "teste-A",
+    ID: "teste-capacidade-001",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     startReservation: "09:00:00",
     endReservation: "10:00:00",
     date: diasAPartirDeHoje(1),
-    peopleQuantity: 4,
+    peopleQuantity: 2.5,
     status: "CONFIRMED"
   },
 
-  // TESTE B: Reserva com sobreposição
   {
-    ID: "teste-B",
+    ID: "teste-capacidade-002",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    startReservation: "09:30:00",
-    endReservation: "10:30:00",
+    startReservation: "10:00:00",
+    endReservation: "11:00:00",
     date: diasAPartirDeHoje(1),
-    peopleQuantity: 4,
+    peopleQuantity: -1,
     status: "CONFIRMED"
   },
 
-  // TESTE 1: Mesma sala, mesma data, horários sobrepostos
-  // Esperado: RECUSADA
   {
-    ID: "teste-001",
-    room_ID: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-    startReservation: "10:30:00",
-    endReservation: "12:00:00",
-    date: diasAPartirDeHoje(1),
-    peopleQuantity: 4,
-    status: "CONFIRMED"
-  },
-
-  // TESTE 2: Sala diferente, mesma data, horários sobrepostos
-  // Esperado: PERMITIDA
-  {
-    ID: "teste-002",
+    ID: "teste-capacidade-003",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    startReservation: "10:30:00",
+    startReservation: "11:00:00",
     endReservation: "12:00:00",
     date: diasAPartirDeHoje(1),
-    peopleQuantity: 4,
-    status: "CONFIRMED"
-  },
-
-  // TESTE 3: Mesma sala, data diferente, horários sobrepostos
-  // Esperado: PERMITIDA
-  {
-    ID: "teste-003",
-    room_ID: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-    startReservation: "10:30:00",
-    endReservation: "12:00:00",
-    date: diasAPartirDeHoje(2),
-    peopleQuantity: 4,
-    status: "CONFIRMED"
-  },
-
-  // TESTE 4: Mesma sala, mesma data, horários sem sobreposição
-  // Esperado: PERMITIDA
-  {
-    ID: "teste-004",
-    room_ID: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-    startReservation: "11:30:00",
-    endReservation: "13:00:00",
-    date: diasAPartirDeHoje(1),
-    peopleQuantity: 4,
+    peopleQuantity: 8,
     status: "CONFIRMED"
   }
 ];

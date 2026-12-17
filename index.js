@@ -5,6 +5,7 @@ import { DateTime } from "luxon";
 import { reservations} from "./reservations.js"
 import { createdReservations } from "./reservations.js"
 
+
 function bloquearHorariosNaAgenda(reserva) {
   // acha a agenda da sala
   const agendaDaSala = agendaHorariosDisponiveis.find((agenda) => agenda.room_ID === reserva.room_ID)
