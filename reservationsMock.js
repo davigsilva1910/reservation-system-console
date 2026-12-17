@@ -34,7 +34,7 @@ const reservations = [
     room_ID: "cccccccc-cccc-cccc-cccc-cccccccccccc",
     userResponsible_ID: "88888888-8888-8888-8888-888888888911",
     startReservation: "11:00:00",
-    endReservation: "12:30:00",
+    endReservation: "10:30:00",
     reason: "Design Workshop",
     date: diasAPartirDeHoje(1),
     peopleQuantity: 12,

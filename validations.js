@@ -88,18 +88,19 @@ function reservationOverlap(start, end) {
 
 
 
-export function validateReservation(date) {
+export function validateReservation(reservation) {
+  const date = reservation.date
   dateCheck(date)
   
-  isStartTimeAfterEndTime(date.startReservation, date.endReservation)
+  isStartTimeAfterEndTime(reservation.startReservation, reservation.endReservation)
 
-  reservationOverlap(date.startReservation, date.endReservation)
+  reservationOverlap(reservation.s,tartReservation, reservation.endReservation)
 
   return {
     message: "Reserva criada com sucesso",
-    dataReserva: conversorData(date.date),
-    inicioReserva: date.startReservation,
-    fimReserva: date.endReservation
+    dataReserva: conversorData(date),
+    inicioReserva: reservation.startReservation,
+    fimReserva: reservation.endReservation
   }
 }
 

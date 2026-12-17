@@ -4,6 +4,9 @@ import { validateReservation } from './validations.js'
 import { reservations } from "./reservationsMock.js";
 
 function createReservation(reservation) {
+
+  validateReservation(reservation)
+
   let horariosDisponiveisNaAgendaDoDia = null
 
   for (let i = 0; i < agendaHorariosDisponiveis.length; i++) {
@@ -20,7 +23,6 @@ function createReservation(reservation) {
       }
     }
   }
-
 }
 
 
@@ -31,4 +33,3 @@ createReservation(reservations[1])
 
 console.log("Depois de criar a reserva")
 console.log(agendaHorariosDisponiveis[2].schedule[1])
-
