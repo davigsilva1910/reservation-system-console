@@ -3,6 +3,7 @@ import { conversorData } from "./utils.js";
 import { validateReservation } from './validations.js'
 import { DateTime } from "luxon";
 import { reservations} from "./reservations.js"
+import { createdReservations } from "./reservations.js"
 
 function bloquearHorariosNaAgenda(reserva) {
   // acha a agenda da sala
@@ -27,6 +28,7 @@ function tentarCriarReserva(reserva) {
   try {
     const resultado = validateReservation(reserva)
     bloquearHorariosNaAgenda(reserva)
+    createdReservations.push(reserva)
     reservasConfirmadas.push(resultado)
     console.log(`${resultado.message} (${resultado.dataReserva} ${resultado.inicioReserva}-${resultado.fimReserva})`)
   } catch (erro) {
@@ -37,10 +39,6 @@ for (const reserva of reservations) {
   tentarCriarReserva(reserva)
 
 }
-console.log(reservasConfirmadas)
-const sala101 = agendaHorariosDisponiveis.find((a) => a.roomNumber === 101)
-console.log(sala101.schedule[2])
-const sala202 = agendaHorariosDisponiveis.find((b) => b.roomNumber === 202)
-console.log(sala202.schedule[3])
+
 
 

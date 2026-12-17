@@ -1,5 +1,6 @@
 import { conversorData, dataEHoraAtual } from "./utils.js";
 import { DateTime } from "luxon";
+import {createdReservations} from "./reservations.js"
 
 const { agora: hoje, dataAtual } = dataEHoraAtual();
 
@@ -22,15 +23,19 @@ function dateCheck(date) {
   }
 }
 
-function reservationOverlap(start, end) {
+function reservationOverlap(reserva) {
   
   for (let i = 0; i < createdReservations.length; i++) {
     const horaInicioReservaConfirmada = createdReservations[i].startReservation
     const horaFinalReservaConfirmada = createdReservations[i].endReservation
+    const salaReservaConfirmada = createdReservations[i].room_ID
+    const dataReservaConfirmada = createdReservations[i].date
   
     if (
-      start < horaFinalReservaConfirmada &&
-      end > horaInicioReservaConfirmada
+      reserva.startReservation < horaFinalReservaConfirmada &&
+      reserva.endReservation > horaInicioReservaConfirmada &&
+      reserva.room_ID === salaReservaConfirmada &&
+      reserva.date === dataReservaConfirmada
     ) {
       throw new Error("Há uma sobreposição de reserva");
     }
@@ -44,7 +49,7 @@ export function validateReservation(date) {
   
   isStartTimeAfterEndTime(date.startReservation, date.endReservation)
 
-  reservationOverlap(date.startReservation, date.endReservation)
+  reservationOverlap(date)
 
   return {
     message: "Reserva criada com sucesso",
