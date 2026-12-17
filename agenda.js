@@ -97,6 +97,8 @@ for (let i = 0; i < rooms.length; i++) {
 }
 
 // Exibe todas as agendas
-console.dir(agendaHorariosDisponiveis, { depth: null });
+// console.dir(agendaHorariosDisponiveis, { depth: null });
+
+// console.dir(agendaHorariosDisponiveis[0], {depth: null})
 
 export { agendaHorariosDisponiveis, gerarAgenda };

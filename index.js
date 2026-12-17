@@ -1,114 +1,34 @@
 import { agendaHorariosDisponiveis } from "./agenda.js"
 import { conversorData } from "./utils.js";
-import {validateReservation} from './validations.js'
+import { validateReservation } from './validations.js'
+import { reservations } from "./reservationsMock.js";
 
-const reservations = [
-  {
-    ID: "99999999-9999-9999-9999-999999999993",
-    createdAt: "2026-12-10T13:00:00.000Z",
-    createdBy: "anonymous",
-    modifiedAt: "2026-12-10T13:00:00.000Z",
-    modifiedBy: "anonymous",
-    room_ID: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-    userResponsible_ID: "33333333-3333-3333-3333-333333333333",
-    startReservation: "13:30:00",
-    endReservation: "15:00:00",
-    reason: "Client Presentation",
-    date: "2026-12-10",
-    peopleQuantity: 8,
-    status: "CONFIRMED"
-  },
-  {
-    ID: "99999999-9999-9999-9999-999999999994",
-    createdAt: "2026-12-11T08:00:00.000Z",
-    createdBy: "anonymous",
-    modifiedAt: "2026-12-11T08:00:00.000Z",
-    modifiedBy: "anonymous",
-    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    userResponsible_ID: "44444444-4444-4444-4444-444444444444",
-    startReservation: "08:00:00",
-    endReservation: "09:30:00",
-    reason: "Daily Standup",
-    date: "2026-12-11",
-    peopleQuantity: 5,
-    status: "CONFIRMED"
-  },
-  {
-    ID: "99999999-9999-9999-9999-999999999995",
-    createdAt: "2026-12-11T14:00:00.000Z",
-    createdBy: "anonymous",
-    modifiedAt: "2026-12-11T14:00:00.000Z",
-    modifiedBy: "anonymous",
-    room_ID: "cccccccc-cccc-cccc-cccc-cccccccccccc",
-    userResponsible_ID: "55555555-5555-5555-5555-555555555555",
-    startReservation: "09:00:00",
-    endReservation: "11:00:00",
-    reason: "Architecture Review",
-    date: "2026-12-11",
-    peopleQuantity: 12,
-    status: "CONFIRMED"
-  },
-  {
-    ID: "99999999-9999-9999-9999-999999999996",
-    createdAt: "2026-12-12T09:15:00.000Z",
-    createdBy: "anonymous",
-    modifiedAt: "2026-12-12T09:15:00.000Z",
-    modifiedBy: "anonymous",
-    room_ID: "dddddddd-dddd-dddd-dddd-dddddddddddd",
-    userResponsible_ID: "66666666-6666-6666-6666-666666666666",
-    startReservation: "19:00:00",
-    endReservation: "21:00:00",
-    reason: "Training Session",
-    date: "2026-12-12",
-    peopleQuantity: 15,
-    status: "CONFIRMED"
-  },
-  {
-    ID: "99999999-9999-9999-9999-999999999997",
-    createdAt: "2026-12-13T10:00:00.000Z",
-    createdBy: "anonymous",
-    modifiedAt: "2026-12-13T10:00:00.000Z",
-    modifiedBy: "anonymous",
-    room_ID: "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee",
-    userResponsible_ID: "77777777-7777-7777-7777-777777777777",
-    startReservation: "14:00:00",
-    endReservation: "15:30:00",
-    reason: "Project Kickoff",
-    date: "2026-12-13",
-    peopleQuantity: 10,
-    status: "CONFIRMED"
-  }
-];
+function createReservation(reservation) {
+  let horariosDisponiveisNaAgendaDoDia = null
 
-for (let i = 0; i < reservations.length; i++) {
-  for (let j = 0; j < agendaHorariosDisponiveis.length; j++) {
-    if (agendaHorariosDisponiveis[j].Data === conversorData(reservations[i].date)) {
-      const horariosDisponiveisNaAgendaDoDia = agendaHorariosDisponiveis[j].HorariosDisponiveis
-      const indiceHoraInicialDaReserva = horariosDisponiveisNaAgendaDoDia.indexOf(reservations[i].startReservation);
-      const indiceHoraFinalDaReserva = horariosDisponiveisNaAgendaDoDia.indexOf(reservations[i].endReservation);
+  for (let i = 0; i < agendaHorariosDisponiveis.length; i++) {
+    if (reservation.room_ID === agendaHorariosDisponiveis[i].room_ID) {
+      for (let j = 0; j < agendaHorariosDisponiveis[i].schedule.length; j++) {
+        if (conversorData(reservation.date) === agendaHorariosDisponiveis[i].schedule[j].Data) {
+          horariosDisponiveisNaAgendaDoDia = agendaHorariosDisponiveis[i].schedule[j].HorariosDisponiveis
+          const indiceHoraInicialDaReserva = horariosDisponiveisNaAgendaDoDia.indexOf(reservation.startReservation)
+          const indiceHoraFinalDaReserva = horariosDisponiveisNaAgendaDoDia.indexOf(reservation.endReservation);
 
-      horariosDisponiveisNaAgendaDoDia.splice(indiceHoraInicialDaReserva, indiceHoraFinalDaReserva - indiceHoraInicialDaReserva)
+          horariosDisponiveisNaAgendaDoDia.splice(indiceHoraInicialDaReserva, indiceHoraFinalDaReserva - indiceHoraInicialDaReserva)
+        }
+
+      }
     }
   }
+
 }
 
-const reservasConfirmadas = [] 
 
-const reserva1 = reservations[1]
+console.log("Antes da criação da reserva")
+console.log(agendaHorariosDisponiveis[2].schedule[1])
 
-// console.log(reserva1.date)
-const reserva1Validacao = validateReservation(reserva1)
+createReservation(reservations[1])
 
-reservasConfirmadas.push(reserva1Validacao)
+console.log("Depois de criar a reserva")
+console.log(agendaHorariosDisponiveis[2].schedule[1])
 
-
-console.log(reservasConfirmadas)
-
-const reserva2 = reservations[2]
-const reserva2Validacao = validateReservation(reserva2)
-reservasConfirmadas.push(reserva2Validacao)
-
-console.log(reservasConfirmadas)
-
-// console.log("Reserva 1: " + reserva1Validacao.message)
-// console.log(agendaHorariosDisponiveis)
