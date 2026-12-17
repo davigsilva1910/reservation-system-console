@@ -1,55 +1,6 @@
 import { conversorData, dataEHoraAtual } from "./utils.js";
 import { DateTime } from "luxon";
 
-const reservation = {
-  ID: "99999999-9999-9999-9999-999999999991",
-  createdAt: "2026-12-11T12:42:49.573Z",
-  createdBy: "anonymous",
-  modifiedAt: "2026-12-11T12:42:49.573Z",
-  modifiedBy: "anonymous",
-  room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-  userResponsible_ID: "11111111-1111-1111-1111-111111111111",
-  startReservation: "09:00:00",
-  endReservation: "10:30:00",
-  reason: "Daily Team Meeting",
-  date: "2026-12-11",
-  peopleQuantity: 4,
-  status: "CONFIRMED"
-}
-
-const createdReservations = [
-  {
-    ID: "99999999-9999-9999-9999-999999999998",
-    createdAt: "2026-12-11T09:30:00.000Z",
-    createdBy: "anonymous",
-    modifiedAt: "2026-12-11T09:30:00.000Z",
-    modifiedBy: "anonymous",
-    room_ID: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
-    userResponsible_ID: "88888888-8888-8888-8888-888888888888",
-    startReservation: "10:00:00",
-    endReservation: "11:30:00",
-    reason: "Product Backlog Review",
-    date: "2026-12-11",
-    peopleQuantity: 7,
-    status: "CONFIRMED"
-  },
-  {
-    ID: "99999999-9999-9999-9999-999999999999",
-    createdAt: "2026-12-11T12:00:00.000Z",
-    createdBy: "anonymous",
-    modifiedAt: "2026-12-11T12:00:00.000Z",
-    modifiedBy: "anonymous",
-    room_ID: "dddddddd-dddd-dddd-dddd-dddddddddddd",
-    userResponsible_ID: "99999999-9999-9999-9999-999999999999",
-    startReservation: "14:30:00",
-    endReservation: "16:00:00",
-    reason: "Technical Workshop",
-    date: "2026-12-11",
-    peopleQuantity: 9,
-    status: "CONFIRMED"
-  }
-]
-
 const { agora: hoje, dataAtual } = dataEHoraAtual();
 
 function isStartTimeAfterEndTime(start, end) {
@@ -58,9 +9,9 @@ function isStartTimeAfterEndTime(start, end) {
   }
 }
 
-function dateCheck(date) {
+function dateCheck(reservation) {
   const dataReserva = DateTime.fromISO(
-    `${date.date}T${date.startReservation}`,
+    `${reservation.date}T${reservation.startReservation}`,
     { zone: "America/Sao_Paulo" }
   );
 
@@ -71,30 +22,32 @@ function dateCheck(date) {
   }
 }
 
-function reservationOverlap(start, end) {
-  
+function reservationOverlap(reservation, createdReservations) {
+
   for (let i = 0; i < createdReservations.length; i++) {
-    const horaInicioReservaConfirmada = createdReservations[i].startReservation
-    const horaFinalReservaConfirmada = createdReservations[i].endReservation
+    const horaInicioReservaConfirmada = createdReservations[i].inicio_reserva
+    const horaFinalReservaConfirmada = createdReservations[i].fim_reserva
   
     if (
-      start < horaFinalReservaConfirmada &&
-      end > horaInicioReservaConfirmada
+      reservation.startReservation < horaFinalReservaConfirmada &&
+      reservation.endReservation > horaInicioReservaConfirmada &&
+      reservation.room_ID === createdReservations[i].id_sala &&
+      reservation.date === createdReservations[i].data
     ) {
-      throw new Error("Há uma sobreposição de reserva");
+      throw new Error(`Há uma sobreposição de horário na sala ${createdReservations[i].sala}`);
     }
   }
 }
 
 
 
-export function validateReservation(reservation) {
+export function validateReservation(reservation, createdReservations) {
   const date = reservation.date
-  dateCheck(date)
+  dateCheck(reservation)
   
   isStartTimeAfterEndTime(reservation.startReservation, reservation.endReservation)
 
-  reservationOverlap(reservation.s,tartReservation, reservation.endReservation)
+  reservationOverlap(reservation, createdReservations)
 
   return {
     message: "Reserva criada com sucesso",
@@ -103,5 +56,3 @@ export function validateReservation(reservation) {
     fimReserva: reservation.endReservation
   }
 }
-
-// console.log(validateReservation(reservation));

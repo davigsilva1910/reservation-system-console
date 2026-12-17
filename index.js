@@ -2,10 +2,13 @@ import { agendaHorariosDisponiveis } from "./agenda.js"
 import { conversorData } from "./utils.js";
 import { validateReservation } from './validations.js'
 import { reservations } from "./reservationsMock.js";
+import { rooms } from "./room.js";
+
+const reservasCriadas = [];
 
 function createReservation(reservation) {
 
-  validateReservation(reservation)
+  validateReservation(reservation, reservasCriadas)
 
   let horariosDisponiveisNaAgendaDoDia = null
 
@@ -23,13 +26,25 @@ function createReservation(reservation) {
       }
     }
   }
+
+  const salaEncontrada = rooms.find(
+    room => room.ID === reservation.room_ID
+  );
+
+  return {
+    message: "Reserva criada com sucesso!",
+    data: conversorData(reservation.date),
+    inicio_reserva: reservation.startReservation,
+    fim_reserva: reservation.endReservation,
+    sala: salaEncontrada.number,
+    id_sala: reservation.room_ID
+  }
 }
 
+const reserva1 = createReservation(reservations[0])
 
-console.log("Antes da criação da reserva")
-console.log(agendaHorariosDisponiveis[2].schedule[1])
+reservasCriadas.push(reserva1)
+const reserva2 = createReservation(reservations[1])
+reservasCriadas.push(reserva2)
 
-createReservation(reservations[1])
-
-console.log("Depois de criar a reserva")
-console.log(agendaHorariosDisponiveis[2].schedule[1])
+console.log(reservasCriadas)
