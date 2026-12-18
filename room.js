@@ -6,7 +6,7 @@ const rooms = [
     "capacity": 6,
     "openHour": "08:00:00",
     "closeHour": "18:00:00",
-    "status": "AVAILABLE"
+    "status": "MAINTENANCE"
   },
   {
     "ID": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",

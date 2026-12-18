@@ -1,5 +1,6 @@
 import { conversorData, dataEHoraAtual } from "./utils.js";
 import { DateTime } from "luxon";
+import { rooms } from "./room.js";
 
 const { agora: hoje, dataAtual } = dataEHoraAtual();
 
@@ -27,7 +28,7 @@ function reservationOverlap(reservation, createdReservations) {
   for (let i = 0; i < createdReservations.length; i++) {
     const horaInicioReservaConfirmada = createdReservations[i].inicio_reserva
     const horaFinalReservaConfirmada = createdReservations[i].fim_reserva
-  
+
     if (
       reservation.startReservation < horaFinalReservaConfirmada &&
       reservation.endReservation > horaInicioReservaConfirmada &&
@@ -39,15 +40,34 @@ function reservationOverlap(reservation, createdReservations) {
   }
 }
 
+function roomValidation(reservation) {
+  const reservedRoomID = reservation.room_ID
 
+  const existingRoomID = []
+  for (let i = 0; i < rooms.length; i++) {
+    existingRoomID.push(rooms[i].ID)
+  }
+
+  if (!existingRoomID.includes(reservedRoomID)) {
+    throw new Error("A sala escolhida não existe")
+  }
+
+  const roomIndex = existingRoomID.indexOf(reservedRoomID)
+
+  if (rooms[roomIndex].status === "MAINTENANCE" || rooms[roomIndex].status === "INACTIVE") {
+    throw new Error(`Sala não pode reservar, pois está ${rooms[roomIndex].status}`)
+  }
+}
 
 export function validateReservation(reservation, createdReservations) {
   const date = reservation.date
   dateCheck(reservation)
-  
+
   isStartTimeAfterEndTime(reservation.startReservation, reservation.endReservation)
 
   reservationOverlap(reservation, createdReservations)
+
+  roomValidation(reservation)
 
   return {
     message: "Reserva criada com sucesso",
@@ -56,3 +76,22 @@ export function validateReservation(reservation, createdReservations) {
     fimReserva: reservation.endReservation
   }
 }
+
+// const reservation_room_id = "ffffffff-ffff-ffff-ffff-ffffffffffff"
+
+// const salasExistentes = []
+// for (let i = 0; i < rooms.length; i++) {
+//   salasExistentes.push(rooms[i].ID)
+// }
+
+// console.log(salasExistentes)
+
+// if (!salasExistentes.includes(reservation_room_id)) {
+//   console.log("SALA NÃO EXISTE")
+// }
+
+// const roomIndex = salasExistentes.indexOf(reservation_room_id)
+
+// if (rooms[roomIndex].status === "MAINTENANCE" || rooms[roomIndex].status === "INACTIVE") {
+//   console.log("SALA NÃO PODE SER RESERVADA")
+// }
