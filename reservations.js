@@ -1,4 +1,5 @@
 import {DateTime} from "luxon";
+import { agendaHorariosDisponiveis } from "./agenda.js"
 
 function diasAPartirDeHoje(dias) {
   return DateTime.now()
@@ -42,10 +43,10 @@ export const createdReservations = [
 ]
 
 export const reservations = [
-  // TESTE 1: Sala disponível
+  // TESTE 1: Reserva para amanhã
   // Esperado: APROVADA
   {
-    ID: "teste-status-001",
+    ID: "teste-data-001",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     startReservation: "09:00:00",
     endReservation: "10:00:00",
@@ -54,26 +55,50 @@ export const reservations = [
     status: "CONFIRMED"
   },
 
-  // TESTE 2: Sala em manutenção
-  // Esperado: RECUSADA
+  // TESTE 2: Reserva para daqui a 14 dias
+  // Esperado: APROVADA
   {
-    ID: "teste-status-002",
-    room_ID: "ffffffff-ffff-ffff-ffff-ffffffffffff",
+    ID: "teste-data-002",
+    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     startReservation: "10:00:00",
     endReservation: "11:00:00",
-    date: diasAPartirDeHoje(1),
+    date: diasAPartirDeHoje(14),
     peopleQuantity: 4,
     status: "CONFIRMED"
   },
 
-  // TESTE 3: Sala inativa
-  // Esperado: RECUSADA
+  // TESTE 3: Reserva exatamente no limite de 15 dias
+  // Esperado: APROVADA
   {
-    ID: "teste-status-003",
-    room_ID: "22222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+    ID: "teste-data-003",
+    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     startReservation: "11:00:00",
     endReservation: "12:00:00",
-    date: diasAPartirDeHoje(1),
+    date: diasAPartirDeHoje(15),
+    peopleQuantity: 4,
+    status: "CONFIRMED"
+  },
+
+  // TESTE 4: Reserva ultrapassando o limite de 15 dias
+  // Esperado: RECUSADA
+  {
+    ID: "teste-data-004",
+    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    startReservation: "13:00:00",
+    endReservation: "14:00:00",
+    date: diasAPartirDeHoje(16),
+    peopleQuantity: 4,
+    status: "CONFIRMED"
+  },
+
+  // TESTE 5: Data inválida
+  // Esperado: RECUSADA
+  {
+    ID: "teste-data-005",
+    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    startReservation: "14:00:00",
+    endReservation: "15:00:00",
+    date: "2026-15-40",
     peopleQuantity: 4,
     status: "CONFIRMED"
   }

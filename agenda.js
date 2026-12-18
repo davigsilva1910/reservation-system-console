@@ -6,17 +6,14 @@ const maximoDiasFuturos = 15;
 
 const { agora: hoje, dataAtual, horaAtual } = dataEHoraAtual();
 
-const agendaHorariosDisponiveis = [];
+export const agendaHorariosDisponiveis = [];
 const datasDisponiveis = [];
 
 // Gera as datas disponíveis
 for (let i = 0; i <= maximoDiasFuturos; i++) {
-    const data = new Date(hoje);
-
-    data.setDate(data.getDate() + i);
-
+    const data = hoje.plus({days : i});
     datasDisponiveis.push(
-        data.toLocaleDateString("pt-BR")
+        data.toFormat("dd/MM/yyyy")
     );
 }
 
@@ -96,7 +93,3 @@ for (let i = 0; i < rooms.length; i++) {
     agendaHorariosDisponiveis.push(agendaSala);
 }
 
-// Exibe todas as agendas
-// console.dir(agendaHorariosDisponiveis, { depth: null });
-
-export { agendaHorariosDisponiveis, gerarAgenda };

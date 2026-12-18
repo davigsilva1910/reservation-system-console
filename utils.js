@@ -1,3 +1,5 @@
+import { DateTime } from "luxon";
+
 export function formatHour(startHour, startMinute, startSecond) {
   return `${String(startHour).padStart(2, "0")}:` +
     `${String(startMinute).padStart(2, "0")}:` +
@@ -16,13 +18,11 @@ export function conversorData(data) {
 }
 
 export function dataEHoraAtual() {
-  const agora = new Date();
+  const agora = DateTime.now().setZone("America/Sao_Paulo");
 
   return {
     agora,
-    dataAtual: agora.toLocaleDateString("pt-BR"),
-    horaAtual: agora.toLocaleTimeString("pt-BR", {
-      timeZone: "America/Sao_Paulo"
-    })
-  }
+    dataAtual: agora.toFormat("dd/MM/yyyy"),
+    horaAtual: agora.toFormat("HH:mm:ss")
+  };
 }

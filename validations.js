@@ -14,9 +14,16 @@ function dateCheck(reserva) {
     `${reserva.date}T${reserva.startReservation}`,
     { zone: "America/Sao_Paulo" }
   );
+  if (!dataReserva.isValid) {
+    throw new Error ("Data ou horário da reserva inválido")
+  }
   const dataAtual = DateTime.now().setZone("America/Sao_Paulo") // data de hoje
+  const dataLimite = dataAtual.plus({ days: 15 }).endOf("day"); // data limite
   if (dataReserva < dataAtual) {
     throw new Error("Data não pode ser menor que a data atual")
+  }
+  if (dataReserva > dataLimite) {
+    throw new Error("A reserva só pode ser realizada com no máximo 15 dias de antecedência")
   }
 }
 
