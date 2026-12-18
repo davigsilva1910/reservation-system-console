@@ -45,15 +45,10 @@ function reservationOverlap(reserva) {
   }
 }
 
-function validateRoomCapacity (reserva) {
-    // acha a sala
-    const sala = rooms.find(room => room.ID === reserva.room_ID)
-    if (!sala) {
-        throw new Error("Sala não encontrada")
-    }
+function validateRoomCapacity (reserva, sala)  {
     // valida quantidade de pessoas maior que zero e número inteiro
     if (!Number.isInteger(reserva.peopleQuantity) || reserva.peopleQuantity <= 0) {
-        throw new Error ("A quantidade de pessoas deve ser um número inteiro positvo")
+        throw new Error ("A quantidade de pessoas deve ser um número inteiro positivo")
     }
     // compara a quantidade de pessoas da reserva com a capacidade da sala
     if (reserva.peopleQuantity > sala.capacity) {
@@ -61,12 +56,7 @@ function validateRoomCapacity (reserva) {
     }
 }
 
-function validateRoomOperatingHours(reserva) {
-    // acha a sala
-    const sala = rooms.find(room => room.ID === reserva.room_ID)
-    if (!sala) {
-        throw new Error("Sala não encontrada")
-    }
+function validateRoomOperatingHours(reserva, sala) {
     // compara o horário de início da reserva com o horário de abertura da sala
     if (reserva.startReservation < sala.openHour) {
         throw new Error ("O horário de início da reserva é anterior ao horário de abertura da sala")
@@ -77,24 +67,27 @@ function validateRoomOperatingHours(reserva) {
     }
 }
 
-function validateRoomStatus(reserva) {
-    // acha a sala
+function validateRoomStatus(sala) {
+    // só valida as salas que estão com status AVAILABLE
+    if (sala.status !== "AVAILABLE")
+        throw new Error("Sala indisponível para reserva")
+}
+// centralização das validações de sala em uma função
+function validateRoom (reserva) {
     const sala = rooms.find(room => room.ID === reserva.room_ID)
     if (!sala) {
         throw new Error("Sala não encontrada")
     }
-    // só valida as salas que estão com status AVAIABLE
-    if (sala.status != "AVAILABLE")
-        throw new Error("Sala indisponível para reserva")
+    validateRoomStatus(sala)
+    validateRoomCapacity(reserva, sala)
+    validateRoomOperatingHours(reserva, sala)
 }
 
 export function validateReservation(reserva) {
   dateCheck(reserva)
   isStartTimeAfterEndTime(reserva.startReservation, reserva.endReservation)
   reservationOverlap(reserva)
-  validateRoomStatus(reserva)
-  validateRoomCapacity(reserva)
-  validateRoomOperatingHours(reserva)
+  validateRoom(reserva)
 
   return {
     message: "Reserva criada com sucesso",
