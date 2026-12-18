@@ -22,7 +22,7 @@ const reservations = [
     endReservation: "12:30:00",
     reason: "Daily Planning",
     date: diasAPartirDeHoje(1),
-    peopleQuantity: 5,
+    peopleQuantity: 7,
     status: "CONFIRMED"
   },
   {

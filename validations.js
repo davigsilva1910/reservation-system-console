@@ -57,6 +57,10 @@ function roomValidation(reservation) {
   if (rooms[roomIndex].status === "MAINTENANCE" || rooms[roomIndex].status === "INACTIVE") {
     throw new Error(`Sala não pode reservar, pois está ${rooms[roomIndex].status}`)
   }
+
+  if(reservation.peopleQuantity > rooms[roomIndex].capacity) {
+    throw new Error(`Não é possível realizar uma reserva para ${reservation.peopleQuantity} pessoas nesta sala. A sala só pode ser reservada para até no máximo ${rooms[roomIndex].capacity} pessoas`)
+  }
 }
 
 export function validateReservation(reservation, createdReservations) {
