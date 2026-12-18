@@ -42,34 +42,63 @@ export const createdReservations = [
 ]
 
 export const reservations = [
-
+  // TESTE 1: Reserva antes da abertura
+  // Esperado: RECUSADA
   {
-    ID: "teste-capacidade-001",
+    ID: "teste-horario-001",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    startReservation: "09:00:00",
+    startReservation: "07:00:00",
+    endReservation: "09:00:00",
+    date: diasAPartirDeHoje(1),
+    peopleQuantity: 4,
+    status: "CONFIRMED"
+  },
+
+  // TESTE 2: Reserva após o fechamento
+  // Esperado: RECUSADA
+  {
+    ID: "teste-horario-002",
+    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    startReservation: "17:00:00",
+    endReservation: "19:00:00",
+    date: diasAPartirDeHoje(1),
+    peopleQuantity: 4,
+    status: "CONFIRMED"
+  },
+
+  // TESTE 3: Reserva começando exatamente na abertura
+  // Esperado: APROVADA
+  {
+    ID: "teste-horario-003",
+    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    startReservation: "08:00:00",
     endReservation: "10:00:00",
     date: diasAPartirDeHoje(1),
-    peopleQuantity: 2.5,
+    peopleQuantity: 4,
     status: "CONFIRMED"
   },
 
+  // TESTE 4: Reserva terminando exatamente no fechamento
+  // Esperado: APROVADA
   {
-    ID: "teste-capacidade-002",
+    ID: "teste-horario-004",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    startReservation: "10:00:00",
-    endReservation: "11:00:00",
+    startReservation: "16:00:00",
+    endReservation: "18:00:00",
     date: diasAPartirDeHoje(1),
-    peopleQuantity: -1,
+    peopleQuantity: 4,
     status: "CONFIRMED"
   },
 
+  // TESTE 5: Reserva começando no fechamento
+  // Esperado: RECUSADA
   {
-    ID: "teste-capacidade-003",
+    ID: "teste-horario-005",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    startReservation: "11:00:00",
-    endReservation: "12:00:00",
+    startReservation: "18:00:00",
+    endReservation: "19:00:00",
     date: diasAPartirDeHoje(1),
-    peopleQuantity: 8,
+    peopleQuantity: 4,
     status: "CONFIRMED"
   }
 ];

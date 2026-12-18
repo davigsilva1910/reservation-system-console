@@ -44,6 +44,7 @@ function validateRoomCapacity (reserva) {
     if (!sala) {
         throw new Error("Sala não encontrada")
     }
+    // valida quantidade de pessoas maior que zero e número inteiro
     if (!Number.isInteger(reserva.peopleQuantity) || reserva.peopleQuantity <= 0) {
         throw new Error ("A quantidade de pessoas deve ser um número inteiro positvo")
     }
@@ -53,11 +54,28 @@ function validateRoomCapacity (reserva) {
     }
 }
 
+function validateRoomOperatingHours(reserva) {
+    // acha a sala
+    const sala = rooms.find(room => room.ID === reserva.room_ID)
+    if (!sala) {
+        throw new Error("Sala não encontrada")
+    }
+    // compara o horário de início da reserva com o horário de abertura da sala
+    if (reserva.startReservation < sala.openHour) {
+        throw new Error ("O horário de início da reserva é anterior ao horário de abertura da sala")
+    }
+    // compara o horário de término da reserva com o horário de fechamento da sala
+    if (reserva.endReservation > sala.closeHour) {
+        throw new Error ("O horário de término da reserva é posterior ao horário de fechamento da sala ")
+    }
+}
+
 export function validateReservation(reserva) {
   dateCheck(reserva)
   isStartTimeAfterEndTime(reserva.startReservation, reserva.endReservation)
   reservationOverlap(reserva)
   validateRoomCapacity(reserva)
+  validateRoomOperatingHours(reserva)
 
   return {
     message: "Reserva criada com sucesso",
