@@ -4,14 +4,16 @@ import { validateReservation } from './validations.js'
 import { reservations } from "./reservationsMock.js";
 import { rooms } from "./room.js";
 
-const reservasCriadas = [];
+const reservasCriadas = []; // Array de reservas criadas
 
+// Função para criar reservas
 function createReservation(reservation) {
 
   validateReservation(reservation, reservasCriadas)
 
   let horariosDisponiveisNaAgendaDoDia = null
 
+  // Loop para tirar horários reservados da agenda
   for (let i = 0; i < agendaHorariosDisponiveis.length; i++) {
     if (reservation.room_ID === agendaHorariosDisponiveis[i].room_ID) {
       for (let j = 0; j < agendaHorariosDisponiveis[i].schedule.length; j++) {
@@ -31,6 +33,7 @@ function createReservation(reservation) {
     room => room.ID === reservation.room_ID
   );
 
+  // Array de retorno após criar reserva
   return {
     message: "Reserva criada com sucesso!",
     data: conversorData(reservation.date),
@@ -41,6 +44,7 @@ function createReservation(reservation) {
   }
 }
 
+// Simulação de reserva criada
 const reserva1 = createReservation(reservations[0])
 
 reservasCriadas.push(reserva1)

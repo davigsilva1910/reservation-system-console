@@ -1,3 +1,4 @@
+// Mock de salas contendo diferentes cenários para teste
 const rooms = [
   {
     "ID": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",

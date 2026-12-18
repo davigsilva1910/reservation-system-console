@@ -4,12 +4,14 @@ import { rooms } from "./room.js";
 
 const { agora: hoje, dataAtual } = dataEHoraAtual();
 
+// Verifica se o horário de inicio da reserva é maior que o horário final
 function isStartTimeAfterEndTime(start, end) {
   if (start >= end) {
     throw new Error("Horário de inicio da reserva não pode ser maior que o horário final da reserva")
   }
 }
 
+// Verifica se a data da reserva é válida (se não está no passado, por exemplo)
 function dateCheck(reservation) {
   const dataReserva = DateTime.fromISO(
     `${reservation.date}T${reservation.startReservation}`,
@@ -23,6 +25,7 @@ function dateCheck(reservation) {
   }
 }
 
+// Verifica sobreposição de reserva
 function reservationOverlap(reservation, createdReservations) {
 
   for (let i = 0; i < createdReservations.length; i++) {
@@ -40,6 +43,7 @@ function reservationOverlap(reservation, createdReservations) {
   }
 }
 
+// Validação de sala existente, capacidade e status da sala
 function roomValidation(reservation) {
   const reservedRoomID = reservation.room_ID
 
@@ -63,6 +67,7 @@ function roomValidation(reservation) {
   }
 }
 
+// Função que irá validar a reserva contendo todas as outras validações
 export function validateReservation(reservation, createdReservations) {
   const date = reservation.date
   dateCheck(reservation)
@@ -72,30 +77,4 @@ export function validateReservation(reservation, createdReservations) {
   reservationOverlap(reservation, createdReservations)
 
   roomValidation(reservation)
-
-  return {
-    message: "Reserva criada com sucesso",
-    dataReserva: conversorData(date),
-    inicioReserva: reservation.startReservation,
-    fimReserva: reservation.endReservation
-  }
 }
-
-// const reservation_room_id = "ffffffff-ffff-ffff-ffff-ffffffffffff"
-
-// const salasExistentes = []
-// for (let i = 0; i < rooms.length; i++) {
-//   salasExistentes.push(rooms[i].ID)
-// }
-
-// console.log(salasExistentes)
-
-// if (!salasExistentes.includes(reservation_room_id)) {
-//   console.log("SALA NÃO EXISTE")
-// }
-
-// const roomIndex = salasExistentes.indexOf(reservation_room_id)
-
-// if (rooms[roomIndex].status === "MAINTENANCE" || rooms[roomIndex].status === "INACTIVE") {
-//   console.log("SALA NÃO PODE SER RESERVADA")
-// }
