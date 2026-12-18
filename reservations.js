@@ -42,61 +42,37 @@ export const createdReservations = [
 ]
 
 export const reservations = [
-  // TESTE 1: Reserva antes da abertura
-  // Esperado: RECUSADA
-  {
-    ID: "teste-horario-001",
-    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    startReservation: "07:00:00",
-    endReservation: "09:00:00",
-    date: diasAPartirDeHoje(1),
-    peopleQuantity: 4,
-    status: "CONFIRMED"
-  },
-
-  // TESTE 2: Reserva após o fechamento
-  // Esperado: RECUSADA
-  {
-    ID: "teste-horario-002",
-    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    startReservation: "17:00:00",
-    endReservation: "19:00:00",
-    date: diasAPartirDeHoje(1),
-    peopleQuantity: 4,
-    status: "CONFIRMED"
-  },
-
-  // TESTE 3: Reserva começando exatamente na abertura
+  // TESTE 1: Sala disponível
   // Esperado: APROVADA
   {
-    ID: "teste-horario-003",
+    ID: "teste-status-001",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    startReservation: "08:00:00",
+    startReservation: "09:00:00",
     endReservation: "10:00:00",
     date: diasAPartirDeHoje(1),
     peopleQuantity: 4,
     status: "CONFIRMED"
   },
 
-  // TESTE 4: Reserva terminando exatamente no fechamento
-  // Esperado: APROVADA
+  // TESTE 2: Sala em manutenção
+  // Esperado: RECUSADA
   {
-    ID: "teste-horario-004",
-    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    startReservation: "16:00:00",
-    endReservation: "18:00:00",
+    ID: "teste-status-002",
+    room_ID: "ffffffff-ffff-ffff-ffff-ffffffffffff",
+    startReservation: "10:00:00",
+    endReservation: "11:00:00",
     date: diasAPartirDeHoje(1),
     peopleQuantity: 4,
     status: "CONFIRMED"
   },
 
-  // TESTE 5: Reserva começando no fechamento
+  // TESTE 3: Sala inativa
   // Esperado: RECUSADA
   {
-    ID: "teste-horario-005",
-    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    startReservation: "18:00:00",
-    endReservation: "19:00:00",
+    ID: "teste-status-003",
+    room_ID: "22222222-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+    startReservation: "11:00:00",
+    endReservation: "12:00:00",
     date: diasAPartirDeHoje(1),
     peopleQuantity: 4,
     status: "CONFIRMED"

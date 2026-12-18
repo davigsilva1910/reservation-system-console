@@ -70,10 +70,22 @@ function validateRoomOperatingHours(reserva) {
     }
 }
 
+function validateRoomStatus(reserva) {
+    // acha a sala
+    const sala = rooms.find(room => room.ID === reserva.room_ID)
+    if (!sala) {
+        throw new Error("Sala não encontrada")
+    }
+    // só valida as salas que estão com status AVAIABLE
+    if (sala.status != "AVAILABLE")
+        throw new Error("Sala indisponível para reserva")
+}
+
 export function validateReservation(reserva) {
   dateCheck(reserva)
   isStartTimeAfterEndTime(reserva.startReservation, reserva.endReservation)
   reservationOverlap(reserva)
+  validateRoomStatus(reserva)
   validateRoomCapacity(reserva)
   validateRoomOperatingHours(reserva)
 
