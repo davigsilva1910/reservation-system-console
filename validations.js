@@ -1,6 +1,7 @@
 import { conversorData, dataEHoraAtual } from "./utils.js";
 import { DateTime } from "luxon";
 import { rooms } from "./room.js";
+import { maximoDiasFuturos } from "./agenda.js";
 
 const { agora: hoje, dataAtual } = dataEHoraAtual();
 
@@ -18,10 +19,22 @@ function dateCheck(reservation) {
     { zone: "America/Sao_Paulo" }
   );
 
+  // Verificação de validade de data e horário
+  if (!dataReserva.isValid) {
+    throw new Error ("Data ou horário da reserva inválido")
+  }
+
   const dataAtual = DateTime.now().setZone("America/Sao_Paulo") // data de hoje
 
   if (dataReserva < dataAtual) {
     throw new Error("Data não pode ser menor que a data atual")
+  }
+
+  // Verificação se reserva está dentro dos 15 dias
+  const dataLimite = dataAtual.plus({ days: maximoDiasFuturos }).endOf("day"); // data limite
+
+  if (dataReserva > dataLimite) {
+    throw new Error("A reserva só pode ser realizada com no máximo 15 dias de antecedência")
   }
 }
 
@@ -62,8 +75,23 @@ function roomValidation(reservation) {
     throw new Error(`Sala não pode reservar, pois está ${rooms[roomIndex].status}`)
   }
 
-  if(reservation.peopleQuantity > rooms[roomIndex].capacity) {
+  if (reservation.peopleQuantity > rooms[roomIndex].capacity) {
     throw new Error(`Não é possível realizar uma reserva para ${reservation.peopleQuantity} pessoas nesta sala. A sala só pode ser reservada para até no máximo ${rooms[roomIndex].capacity} pessoas`)
+  }
+
+  if (reservation.peopleQuantity < 1) {
+    throw new Error("O número de pessoas para reserva da sala deve ser maior que 0")
+  }
+
+  if (
+    reservation.startReservation < rooms[roomIndex].openHour ||
+    reservation.startReservation > rooms[roomIndex].closeHour ||
+    reservation.endReservation < rooms[roomIndex].openHour ||
+    reservation.endReservation > rooms[roomIndex].closeHour
+  ) {
+    throw new Error(
+      `O horário de funcionamento da sala é das ${rooms[roomIndex].openHour} às ${rooms[roomIndex].closeHour}`
+    )
   }
 }
 
