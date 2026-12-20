@@ -14,15 +14,50 @@ function isStartTimeAfterEndTime(start, end) {
 
 // Verifica se a data da reserva é válida (se não está no passado, por exemplo)
 function dateCheck(reservation) {
+
+  const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+  // Verifica se data está no formato esperado
+  if (!dateRegex.test(reservation.date)) {
+    throw new Error("O formato da data deve ser 'AAAA-MM-DD'")
+  }
+
+  const timeRegex = /^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/;
+
+  // Verifica se o horário está no formato esperado
+  if (!timeRegex.test(reservation.startReservation) || !timeRegex.test(reservation.endReservation)) {
+    throw new Error("O formato do horário deve ser 'HH:mm:ss'")
+  }
+
+  // Verificação de horários existentes
+  const inicioValido = DateTime.fromFormat(
+    reservation.startReservation,
+    "HH:mm:ss",
+    { zone: "America/Sao_Paulo" }
+  );
+
+  const fimValido = DateTime.fromFormat(
+    reservation.endReservation,
+    "HH:mm:ss",
+    { zone: "America/Sao_Paulo" }
+  );
+
+  if (!inicioValido.isValid || !fimValido.isValid) {
+    throw new Error("Horário de início ou término inválido");
+  }
+
   const dataReserva = DateTime.fromISO(
     `${reservation.date}T${reservation.startReservation}`,
     { zone: "America/Sao_Paulo" }
   );
 
   // Verificação de validade de data e horário
+  // Verifica se a biblioteca conseguiu interpretar a data
+  // Não verifica o formato
   if (!dataReserva.isValid) {
-    throw new Error ("Data ou horário da reserva inválido")
+    throw new Error("Data ou horário da reserva inválido")
   }
+
 
   const dataAtual = DateTime.now().setZone("America/Sao_Paulo") // data de hoje
 
@@ -60,6 +95,19 @@ function reservationOverlap(reservation, createdReservations) {
 function roomValidation(reservation) {
   const reservedRoomID = reservation.room_ID
 
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  // Verifica se o ID vem como string
+  if (typeof reservedRoomID !== "string") {
+    throw new Error("O ID da sala deve ser uma string");
+  }
+
+  // Verifica se o ID vem no formato UUID
+  if (!uuidRegex.test(reservedRoomID)) {
+    throw new Error("O ID da sala deve possuir um formato UUID válido");
+  }
+
+
   const existingRoomID = []
   for (let i = 0; i < rooms.length; i++) {
     existingRoomID.push(rooms[i].ID)
@@ -82,6 +130,15 @@ function roomValidation(reservation) {
   if (reservation.peopleQuantity < 1) {
     throw new Error("O número de pessoas para reserva da sala deve ser maior que 0")
   }
+
+  if (typeof reservation.peopleQuantity !== "number") {
+    throw new Error("A quantidade de pessoas deve ser um número")
+  }
+
+  if (!Number.isInteger(reservation.peopleQuantity)) {
+    throw new Error("O número de pessoas para reserva deve ser um número inteiro")
+  }
+
 
   if (
     reservation.startReservation < rooms[roomIndex].openHour ||
