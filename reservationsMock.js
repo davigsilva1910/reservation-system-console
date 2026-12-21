@@ -18,11 +18,11 @@ const reservations = [
     modifiedBy: "anonymous",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     userResponsible_ID: "88888888-8888-8888-8888-888888888910",
-    startReservation: "11:00:00",
-    endReservation: "12:30:00",
+    startReservation: "08:00:00",
+    endReservation: "08:30:00",
     reason: "Daily Planning",
     date: diasAPartirDeHoje(1),
-    peopleQuantity: 7,
+    peopleQuantity: 4,
     status: "CONFIRMED"
   },
   {

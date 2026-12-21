@@ -2,6 +2,7 @@ import { conversorData, dataEHoraAtual } from "./utils.js";
 import { DateTime } from "luxon";
 import { rooms } from "./room.js";
 import { maximoDiasFuturos } from "./agenda.js";
+import { agendaHorariosDisponiveis } from "./agenda.js";
 
 const { agora: hoje, dataAtual } = dataEHoraAtual();
 
@@ -150,6 +151,35 @@ function roomValidation(reservation) {
       `O horário de funcionamento da sala é das ${rooms[roomIndex].openHour} às ${rooms[roomIndex].closeHour}`
     )
   }
+
+  const agendaHorariosDisponiveisArray = []
+
+  for (let i = 0; i < agendaHorariosDisponiveis.length; i++) {
+    // Foi guardado o ID de cada uma dentro da lista
+    agendaHorariosDisponiveisArray.push(agendaHorariosDisponiveis[i].room_ID)
+  }
+
+  const roomIndexAvailableSchedule = agendaHorariosDisponiveisArray.indexOf(reservedRoomID)
+
+  const agendaDoDia = agendaHorariosDisponiveis[roomIndexAvailableSchedule].schedule
+
+  const datasDisponiveisDaSala = []
+
+  for (let i = 0; i < agendaDoDia.length; i++) {
+    // Coloco todas as datas lá dentro
+    datasDisponiveisDaSala.push(agendaDoDia[i].Data)
+  }
+
+  const dateIndex = datasDisponiveisDaSala.indexOf(conversorData(reservation.date))
+
+  // console.log(dateIndex)
+
+  // console.log(agendaHorariosDisponiveis[roomIndexAvailableSchedule].schedule[0])
+  const existingHoursRoom = agendaHorariosDisponiveis[roomIndexAvailableSchedule].schedule[dateIndex].HorariosDisponiveis
+
+  if (!existingHoursRoom.includes(reservation.startReservation) || !existingHoursRoom.includes(reservation.endReservation)) {
+    throw new Error("Horário não existe")
+  }
 }
 
 // Função que irá validar a reserva contendo todas as outras validações
@@ -162,4 +192,5 @@ export function validateReservation(reservation, createdReservations) {
   reservationOverlap(reservation, createdReservations)
 
   roomValidation(reservation)
+
 }

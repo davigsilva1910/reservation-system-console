@@ -1,7 +1,7 @@
 import { formatHour, dataEHoraAtual } from "./utils.js";
 import { rooms } from "./room.js";
 
-const intervaloMinimoEmMinutos = 30;
+export const intervaloMinimoEmMinutos = 30;
 export const maximoDiasFuturos = 15;
 
 const { agora: hoje, dataAtual, horaAtual } = dataEHoraAtual();
