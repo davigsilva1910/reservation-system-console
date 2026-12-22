@@ -43,100 +43,72 @@ export const createdReservations = [
 ]
 
 export const reservations = [
-  // TESTE 1: Horários válidos (30 minutos)
+  // TESTE 1: Primeiro intervalo válido
   // Esperado: APROVADA
   {
-    ID: "teste-intervalo-001",
+    ID: "teste-45-001",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     userResponsible_ID: "11111111-1111-1111-1111-111111111111",
     reason: "Team Meeting",
     date: diasAPartirDeHoje(1),
-    startReservation: "09:00:00",
+    startReservation: "08:00:00",
+    endReservation: "08:45:00",
+    peopleQuantity: 4,
+    status: "CONFIRMED"
+  },
+
+  // TESTE 2: Segundo intervalo válido
+  // Esperado: APROVADA
+  {
+    ID: "teste-45-002",
+    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    userResponsible_ID: "11111111-1111-1111-1111-111111111111",
+    reason: "Team Meeting",
+    date: diasAPartirDeHoje(1),
+    startReservation: "08:45:00",
     endReservation: "09:30:00",
     peopleQuantity: 4,
     status: "CONFIRMED"
   },
 
-  // TESTE 2: Horários válidos (1 hora)
-  // Esperado: APROVADA
+  // TESTE 3: Horário final fora do intervalo
+  // Esperado: RECUSADA
   {
-    ID: "teste-intervalo-002",
+    ID: "teste-45-003",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     userResponsible_ID: "11111111-1111-1111-1111-111111111111",
     reason: "Team Meeting",
     date: diasAPartirDeHoje(1),
-    startReservation: "10:00:00",
+    startReservation: "08:00:00",
+    endReservation: "09:00:00",
+    peopleQuantity: 4,
+    status: "CONFIRMED"
+  },
+
+  // TESTE 4: Horário inicial fora do intervalo
+  // Esperado: RECUSADA
+  {
+    ID: "teste-45-004",
+    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    userResponsible_ID: "11111111-1111-1111-1111-111111111111",
+    reason: "Team Meeting",
+    date: diasAPartirDeHoje(1),
+    startReservation: "09:00:00",
+    endReservation: "10:15:00",
+    peopleQuantity: 4,
+    status: "CONFIRMED"
+  },
+
+  // TESTE 5: Reserva válida de 1h30
+  // Esperado: APROVADA
+  {
+    ID: "teste-45-005",
+    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    userResponsible_ID: "11111111-1111-1111-1111-111111111111",
+    reason: "Team Meeting",
+    date: diasAPartirDeHoje(1),
+    startReservation: "09:30:00",
     endReservation: "11:00:00",
-    peopleQuantity: 4,
-    status: "CONFIRMED"
-  },
-
-  // TESTE 3: Minutos inválidos no início
-  // Esperado: RECUSADA
-  {
-    ID: "teste-intervalo-003",
-    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    userResponsible_ID: "11111111-1111-1111-1111-111111111111",
-    reason: "Team Meeting",
-    date: diasAPartirDeHoje(1),
-    startReservation: "09:15:00",
-    endReservation: "10:00:00",
-    peopleQuantity: 4,
-    status: "CONFIRMED"
-  },
-
-  // TESTE 4: Minutos inválidos no término
-  // Esperado: RECUSADA
-  {
-    ID: "teste-intervalo-004",
-    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    userResponsible_ID: "11111111-1111-1111-1111-111111111111",
-    reason: "Team Meeting",
-    date: diasAPartirDeHoje(1),
-    startReservation: "11:00:00",
-    endReservation: "11:45:00",
-    peopleQuantity: 4,
-    status: "CONFIRMED"
-  },
-
-  // TESTE 5: Segundos inválidos no início
-  // Esperado: RECUSADA
-  {
-    ID: "teste-intervalo-005",
-    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    userResponsible_ID: "11111111-1111-1111-1111-111111111111",
-    reason: "Team Meeting",
-    date: diasAPartirDeHoje(1),
-    startReservation: "12:00:15",
-    endReservation: "13:00:00",
-    peopleQuantity: 4,
-    status: "CONFIRMED"
-  },
-
-  // TESTE 6: Segundos inválidos no término
-  // Esperado: RECUSADA
-  {
-    ID: "teste-intervalo-006",
-    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    userResponsible_ID: "11111111-1111-1111-1111-111111111111",
-    reason: "Team Meeting",
-    date: diasAPartirDeHoje(1),
-    startReservation: "13:00:00",
-    endReservation: "14:00:30",
-    peopleQuantity: 4,
-    status: "CONFIRMED"
-  },
-
-  // TESTE 7: Horários válidos (1h30)
-  // Esperado: APROVADA
-  {
-    ID: "teste-intervalo-007",
-    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-    userResponsible_ID: "11111111-1111-1111-1111-111111111111",
-    reason: "Team Meeting",
-    date: diasAPartirDeHoje(1),
-    startReservation: "14:30:00",
-    endReservation: "16:00:00",
     peopleQuantity: 4,
     status: "CONFIRMED"
   }

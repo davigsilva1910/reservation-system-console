@@ -1,5 +1,6 @@
 import { DateTime } from "luxon";
 
+export const intervaloMinimoEmMinutos = 30;
 export function formatHour(startHour, startMinute, startSecond) {
   return `${String(startHour).padStart(2, "0")}:` +
     `${String(startMinute).padStart(2, "0")}:` +

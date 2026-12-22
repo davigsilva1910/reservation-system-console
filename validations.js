@@ -1,7 +1,7 @@
 import { DateTime } from "luxon";
 import {createdReservations} from "./reservations.js"
 import {rooms} from "./room.js"
-import {conversorData} from "./utils.js"
+import { conversorData, intervaloMinimoEmMinutos } from "./utils.js";
 
 function isStartTimeAfterEndTime(start, end) {
   if (start >= end) {
@@ -81,6 +81,7 @@ function validateRoom (reserva) {
     validateRoomStatus(sala)
     validateRoomCapacity(reserva, sala)
     validateRoomOperatingHours(reserva, sala)
+    validateTimeInterval(reserva,sala)
 }
 
 function validateRequiredFields(reserva) {
@@ -117,27 +118,42 @@ function validateDateTimeFormat(reserva) {
     }
 }
 
-function validateTimeInterval(reserva) {
-    const minutosIncio = Number(reserva.startReservation.split(":")[1])
-    const minutosFim = Number(reserva.endReservation.split(":")[1])
-    if (minutosIncio % 30 !== 0 || minutosFim % 30 !== 0) {
-        throw new Error("Os horários devem respeitar intervalos de 30 minutos")
+function validateTimeInterval(reserva, sala) {
+    const [horaInicio, minutosInicio, segundosInicio] =
+        reserva.startReservation.split(":").map(Number);
+    const [horaFim, minutosFim, segundosFim] =
+        reserva.endReservation.split(":").map(Number);
+
+    const [horaAbertura, minutosAbertura] =
+        sala.openHour.split(":").map(Number)
+
+    const totalMinutosInicio = horaInicio * 60 + minutosInicio;
+    const totalMinutosFim = horaFim * 60 + minutosFim;
+    const totalMinutosAbertura = horaAbertura * 60 + minutosAbertura;
+    const minutosDesdeAberturaInicio =
+            totalMinutosInicio - totalMinutosAbertura;
+
+        const minutosDesdeAberturaFim =
+            totalMinutosFim - totalMinutosAbertura;
+    if (
+        minutosDesdeAberturaInicio % intervaloMinimoEmMinutos !== 0 ||
+        minutosDesdeAberturaFim % intervaloMinimoEmMinutos !== 0
+    ) {
+        throw new Error(`Os horários devem respeitar intervalos de ${intervaloMinimoEmMinutos} minutos a partir da abertura da sala`);
     }
-    const segundosInicio = Number(reserva.startReservation.split(":")[2])
-    const segundosFim = Number(reserva.endReservation.split(":")[2])
     if (segundosInicio !== 0 || segundosFim !== 0) {
-        throw new Error("Os horários devem ser informados com segundos iguais a 00")
+        throw new Error("Os horários devem ser informados sem segundos adicionais");
     }
 }
 
 export function validateReservation(reserva) {
   validateRequiredFields(reserva)
   validateDateTimeFormat(reserva)
-  validateTimeInterval(reserva)
   dateCheck(reserva)
   isStartTimeAfterEndTime(reserva.startReservation, reserva.endReservation)
-  reservationOverlap(reserva)
   validateRoom(reserva)
+  reservationOverlap(reserva)
+
 
   return {
     message: "Reserva criada com sucesso",
