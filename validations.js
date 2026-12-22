@@ -83,7 +83,32 @@ function validateRoom (reserva) {
     validateRoomOperatingHours(reserva, sala)
 }
 
+function validateRequiredFields(reserva) {
+    if (typeof reserva.room_ID !== "string" || reserva.room_ID.trim() === "") {
+            throw new Error("A sala escolhida deve ser preenchida")
+    }
+    if (typeof reserva.userResponsible_ID !== "string" || reserva.userResponsible_ID.trim() === "") {
+            throw new Error ("O responsável pela reserva deve ser preenchido")
+    }
+    if (typeof reserva.reason !== "string" || reserva.reason.trim() === ""){
+            throw new Error("A razão da reserva deve ser preenchida")
+    }
+    if (typeof reserva.date !== "string" || reserva.date.trim() === ""){
+            throw new Error("A data da reserva deve ser preenchida")
+    }
+    if (typeof reserva.startReservation !== "string" || reserva.startReservation.trim() === ""){
+            throw new Error("O horário de início da reserva deve ser preenchido")
+    }
+    if (typeof reserva.endReservation !== "string" || reserva.endReservation.trim() === ""){
+            throw new Error("O horário de término da reserva deve ser preenchido")
+    }
+    if (reserva.peopleQuantity === null || reserva.peopleQuantity === undefined || reserva.peopleQuantity === "") {
+            throw new Error("A quantidade de pessoas deve ser preenchida.")
+    }
+}
+
 export function validateReservation(reserva) {
+    validateRequiredFields(reserva)
   dateCheck(reserva)
   isStartTimeAfterEndTime(reserva.startReservation, reserva.endReservation)
   reservationOverlap(reserva)
