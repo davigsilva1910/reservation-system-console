@@ -43,86 +43,100 @@ export const createdReservations = [
 ]
 
 export const reservations = [
-  // TESTE 1: Data no formato incorreto
-  // Esperado: RECUSADA
+  // TESTE 1: Horários válidos (30 minutos)
+  // Esperado: APROVADA
   {
-    ID: "teste-formato-001",
+    ID: "teste-intervalo-001",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     userResponsible_ID: "11111111-1111-1111-1111-111111111111",
     reason: "Team Meeting",
-    date: "23/12/2026",
+    date: diasAPartirDeHoje(1),
     startReservation: "09:00:00",
-    endReservation: "10:00:00",
+    endReservation: "09:30:00",
     peopleQuantity: 4,
     status: "CONFIRMED"
   },
 
-  // TESTE 2: Data inexistente
-  // Esperado: RECUSADA
+  // TESTE 2: Horários válidos (1 hora)
+  // Esperado: APROVADA
   {
-    ID: "teste-formato-002",
+    ID: "teste-intervalo-002",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     userResponsible_ID: "11111111-1111-1111-1111-111111111111",
     reason: "Team Meeting",
-    date: "2026-15-40",
+    date: diasAPartirDeHoje(1),
     startReservation: "10:00:00",
     endReservation: "11:00:00",
     peopleQuantity: 4,
     status: "CONFIRMED"
   },
 
-  // TESTE 3: Horário inicial sem zero à esquerda
+  // TESTE 3: Minutos inválidos no início
   // Esperado: RECUSADA
   {
-    ID: "teste-formato-003",
+    ID: "teste-intervalo-003",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     userResponsible_ID: "11111111-1111-1111-1111-111111111111",
     reason: "Team Meeting",
     date: diasAPartirDeHoje(1),
-    startReservation: "9:00:00",
+    startReservation: "09:15:00",
     endReservation: "10:00:00",
     peopleQuantity: 4,
     status: "CONFIRMED"
   },
 
-  // TESTE 4: Hora inicial inválida
+  // TESTE 4: Minutos inválidos no término
   // Esperado: RECUSADA
   {
-    ID: "teste-formato-004",
+    ID: "teste-intervalo-004",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     userResponsible_ID: "11111111-1111-1111-1111-111111111111",
     reason: "Team Meeting",
     date: diasAPartirDeHoje(1),
-    startReservation: "25:00:00",
-    endReservation: "26:00:00",
+    startReservation: "11:00:00",
+    endReservation: "11:45:00",
     peopleQuantity: 4,
     status: "CONFIRMED"
   },
 
-  // TESTE 5: Minutos inválidos no horário final
+  // TESTE 5: Segundos inválidos no início
   // Esperado: RECUSADA
   {
-    ID: "teste-formato-005",
+    ID: "teste-intervalo-005",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     userResponsible_ID: "11111111-1111-1111-1111-111111111111",
     reason: "Team Meeting",
     date: diasAPartirDeHoje(1),
-    startReservation: "10:00:00",
-    endReservation: "10:75:00",
+    startReservation: "12:00:15",
+    endReservation: "13:00:00",
     peopleQuantity: 4,
     status: "CONFIRMED"
   },
 
-  // TESTE 6: Data e horários válidos
+  // TESTE 6: Segundos inválidos no término
+  // Esperado: RECUSADA
+  {
+    ID: "teste-intervalo-006",
+    room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+    userResponsible_ID: "11111111-1111-1111-1111-111111111111",
+    reason: "Team Meeting",
+    date: diasAPartirDeHoje(1),
+    startReservation: "13:00:00",
+    endReservation: "14:00:30",
+    peopleQuantity: 4,
+    status: "CONFIRMED"
+  },
+
+  // TESTE 7: Horários válidos (1h30)
   // Esperado: APROVADA
   {
-    ID: "teste-formato-006",
+    ID: "teste-intervalo-007",
     room_ID: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     userResponsible_ID: "11111111-1111-1111-1111-111111111111",
     reason: "Team Meeting",
     date: diasAPartirDeHoje(1),
-    startReservation: "14:00:00",
-    endReservation: "15:00:00",
+    startReservation: "14:30:00",
+    endReservation: "16:00:00",
     peopleQuantity: 4,
     status: "CONFIRMED"
   }

@@ -117,9 +117,23 @@ function validateDateTimeFormat(reserva) {
     }
 }
 
+function validateTimeInterval(reserva) {
+    const minutosIncio = Number(reserva.startReservation.split(":")[1])
+    const minutosFim = Number(reserva.endReservation.split(":")[1])
+    if (minutosIncio % 30 !== 0 || minutosFim % 30 !== 0) {
+        throw new Error("Os horários devem respeitar intervalos de 30 minutos")
+    }
+    const segundosInicio = Number(reserva.startReservation.split(":")[2])
+    const segundosFim = Number(reserva.endReservation.split(":")[2])
+    if (segundosInicio !== 0 || segundosFim !== 0) {
+        throw new Error("Os horários devem ser informados com segundos iguais a 00")
+    }
+}
+
 export function validateReservation(reserva) {
   validateRequiredFields(reserva)
   validateDateTimeFormat(reserva)
+  validateTimeInterval(reserva)
   dateCheck(reserva)
   isStartTimeAfterEndTime(reserva.startReservation, reserva.endReservation)
   reservationOverlap(reserva)
