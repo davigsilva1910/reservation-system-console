@@ -1,11 +1,9 @@
 import { agendaHorariosDisponiveis } from "./agenda.js"
 import { conversorData } from "./utils.js";
 import { validateReservation } from './validations.js'
-import { DateTime } from "luxon";
-import { reservations} from "./reservations.js"
 import { createdReservations } from "./reservations.js"
-
-
+import readline from "node:readline";
+import {rooms} from "./room.js"
 
 function bloquearHorariosNaAgenda(reserva) {
   // acha a agenda da sala
@@ -37,10 +35,60 @@ function tentarCriarReserva(reserva) {
     console.log(`Reserva ${reserva.ID} recusada: ${erro.message}`)
   }
 }
-for (const reserva of reservations) {
-  tentarCriarReserva(reserva)
+function listarSalasDisponiveis() {
+    const salasDisponiveis = rooms.filter(sala => sala.status === "AVAILABLE")
+    console.log("\n===== SALAS DISPONÍVEIS =====");
 
+    for(const sala of salasDisponiveis) {
+        console.log(`Sala ${sala.number} | Andar: ${sala.floor} | Capacidade: ${sala.capacity} pessoas | Horário ${sala.openHour} - ${sala.closeHour}`);
+    }
 }
+const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout
+});
+
+
+function exibirMenu() {
+    console.log("\n===== SISTEMA DE RESERVAS =====");
+    console.log("1 - Consultar salas");
+    console.log("2 - Criar reserva")
+    console.log("3 - Consultar minhas reservas")
+    console.log("4 - Sair")
+
+    rl.question("\nEscolha uma opção: ", (opcao) => {
+    switch(opcao) {
+        case "1" :
+        listarSalasDisponiveis()
+        break;
+
+        case "2" :
+        console.log("Criar reserva em desenvolvimento.")
+        exibirMenu()
+        break;
+
+        case "3":
+        console.log("Consulta de reservas em desenvolvimento.")
+        exibirMenu()
+        break;
+
+        case "4" :
+        console.log("Encerrando o sistema.")
+        rl.close()
+        break;
+
+        default:
+        console.log("Opção inválida, tente novamente.")
+        exibirMenu()
+        break;
+    }
+    });
+}
+exibirMenu()
+
+
+
+
 
 
 
