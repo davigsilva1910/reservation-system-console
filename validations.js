@@ -83,7 +83,7 @@ function validateRoom (reserva) {
     validateRoomOperatingHours(reserva, sala)
     validateTimeInterval(reserva,sala)
 }
-
+// valida campos obrigatórios na reserva
 function validateRequiredFields(reserva) {
     if (typeof reserva.room_ID !== "string" || reserva.room_ID.trim() === "") {
             throw new Error("A sala escolhida deve ser preenchida")
@@ -107,6 +107,7 @@ function validateRequiredFields(reserva) {
             throw new Error("A quantidade de pessoas deve ser preenchida.")
     }
 }
+// valida o formato da data e dos horários da reserva
 function validateDateTimeFormat(reserva) {
     const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
     if (!dateRegex.test(reserva.date)) {
@@ -117,7 +118,7 @@ function validateDateTimeFormat(reserva) {
         throw new Error("O formato do horário deve ser 'HH:mm:ss'")
     }
 }
-
+// valida o intervalo de tempo das reservas
 function validateTimeInterval(reserva, sala) {
     const [horaInicio, minutosInicio, segundosInicio] =
         reserva.startReservation.split(":").map(Number);
@@ -145,7 +146,7 @@ function validateTimeInterval(reserva, sala) {
         throw new Error("Os horários devem ser informados sem segundos adicionais");
     }
 }
-
+// função que valida a reserva
 export function validateReservation(reserva) {
   validateRequiredFields(reserva)
   validateDateTimeFormat(reserva)
