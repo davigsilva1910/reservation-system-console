@@ -106,9 +106,20 @@ function validateRequiredFields(reserva) {
             throw new Error("A quantidade de pessoas deve ser preenchida.")
     }
 }
+function validateDateTimeFormat(reserva) {
+    const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (!dateRegex.test(reserva.date)) {
+        throw new Error("O formato da data deve ser 'AAAA-MM-DD'")
+    }
+    const timeRegex = /^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/;
+    if (!timeRegex.test(reserva.startReservation) || !timeRegex.test(reserva.endReservation)) {
+        throw new Error("O formato do horário deve ser 'HH:mm:ss'")
+    }
+}
 
 export function validateReservation(reserva) {
-    validateRequiredFields(reserva)
+  validateRequiredFields(reserva)
+  validateDateTimeFormat(reserva)
   dateCheck(reserva)
   isStartTimeAfterEndTime(reserva.startReservation, reserva.endReservation)
   reservationOverlap(reserva)
