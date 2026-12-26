@@ -85,10 +85,77 @@ function reservationOverlap(reservation, createdReservations) {
       reservation.startReservation < horaFinalReservaConfirmada &&
       reservation.endReservation > horaInicioReservaConfirmada &&
       reservation.room_ID === createdReservations[i].id_sala &&
-      reservation.date === createdReservations[i].data
+      conversorData(reservation.date) === createdReservations[i].data
     ) {
       throw new Error(`Há uma sobreposição de horário na sala ${createdReservations[i].sala}`);
     }
+  }
+}
+
+function checkRoomID(roomID) {
+
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  // Verifica se o ID vem como string
+  if (typeof roomID !== "string") {
+    throw new Error("O ID da sala deve ser uma string");
+  }
+
+  if (!uuidRegex.test(roomID)) {
+    throw new Error("O ID da sala deve possuir um formato UUID válido");
+  }
+}
+
+function agendaSala(reservation, roomID) {
+
+  const agendaHorariosDisponiveisArray = []
+
+  for (let i = 0; i < agendaHorariosDisponiveis.length; i++) {
+    // Foi guardado o ID de cada uma dentro da lista
+    agendaHorariosDisponiveisArray.push(agendaHorariosDisponiveis[i].room_ID)
+  }
+
+  const roomIndexAvailableSchedule = agendaHorariosDisponiveisArray.indexOf(roomID)
+
+  if (roomIndexAvailableSchedule === -1) {
+    throw new Error("A sala não possui uma agenda disponível")
+  }
+
+  const agendaDoDia = agendaHorariosDisponiveis[roomIndexAvailableSchedule].schedule
+
+  const datasDisponiveisDaSala = []
+
+  for (let i = 0; i < agendaDoDia.length; i++) {
+    // Coloco todas as datas lá dentro
+    datasDisponiveisDaSala.push(agendaDoDia[i].Data)
+  }
+
+  const dateIndex = datasDisponiveisDaSala.indexOf(conversorData(reservation.date))
+
+  // console.log(dateIndex)
+
+
+  if (dateIndex === -1) {
+    throw new Error("Não existe agenda disponível para esta data")
+  }
+
+  // console.log(agendaHorariosDisponiveis[roomIndexAvailableSchedule].schedule[0])
+  const existingHoursRoom = agendaHorariosDisponiveis[roomIndexAvailableSchedule].schedule[dateIndex].HorariosDisponiveis
+
+  if (!existingHoursRoom.includes(reservation.startReservation) || !existingHoursRoom.includes(reservation.endReservation)) {
+    throw new Error("Horário não existe")
+  }
+
+  return existingHoursRoom;
+}
+
+function checkNumber(numberReceived) {
+  if(typeof numberReceived !== "number") {
+    throw new Error("O número precisa ser do tipo 'number'")
+  }
+
+  if(!Number.isInteger(numberReceived)) {
+    throw new Error("O número precisa ser inteiro")
   }
 }
 
@@ -96,18 +163,7 @@ function reservationOverlap(reservation, createdReservations) {
 function roomValidation(reservation) {
   const reservedRoomID = reservation.room_ID
 
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-  // Verifica se o ID vem como string
-  if (typeof reservedRoomID !== "string") {
-    throw new Error("O ID da sala deve ser uma string");
-  }
-
-  // Verifica se o ID vem no formato UUID
-  if (!uuidRegex.test(reservedRoomID)) {
-    throw new Error("O ID da sala deve possuir um formato UUID válido");
-  }
-
+  checkRoomID(reservedRoomID)
 
   const existingRoomID = []
   for (let i = 0; i < rooms.length; i++) {
@@ -124,22 +180,15 @@ function roomValidation(reservation) {
     throw new Error(`Sala não pode reservar, pois está ${rooms[roomIndex].status}`)
   }
 
-  if (reservation.peopleQuantity > rooms[roomIndex].capacity) {
-    throw new Error(`Não é possível realizar uma reserva para ${reservation.peopleQuantity} pessoas nesta sala. A sala só pode ser reservada para até no máximo ${rooms[roomIndex].capacity} pessoas`)
-  }
-
+  checkNumber(reservation.peopleQuantity)
+  
   if (reservation.peopleQuantity < 1) {
     throw new Error("O número de pessoas para reserva da sala deve ser maior que 0")
   }
 
-  if (typeof reservation.peopleQuantity !== "number") {
-    throw new Error("A quantidade de pessoas deve ser um número")
+  if (reservation.peopleQuantity > rooms[roomIndex].capacity) {
+    throw new Error(`Não é possível realizar uma reserva para ${reservation.peopleQuantity} pessoas nesta sala. A sala só pode ser reservada para até no máximo ${rooms[roomIndex].capacity} pessoas`)
   }
-
-  if (!Number.isInteger(reservation.peopleQuantity)) {
-    throw new Error("O número de pessoas para reserva deve ser um número inteiro")
-  }
-
 
   if (
     reservation.startReservation < rooms[roomIndex].openHour ||
@@ -152,39 +201,12 @@ function roomValidation(reservation) {
     )
   }
 
-  const agendaHorariosDisponiveisArray = []
-
-  for (let i = 0; i < agendaHorariosDisponiveis.length; i++) {
-    // Foi guardado o ID de cada uma dentro da lista
-    agendaHorariosDisponiveisArray.push(agendaHorariosDisponiveis[i].room_ID)
-  }
-
-  const roomIndexAvailableSchedule = agendaHorariosDisponiveisArray.indexOf(reservedRoomID)
-
-  const agendaDoDia = agendaHorariosDisponiveis[roomIndexAvailableSchedule].schedule
-
-  const datasDisponiveisDaSala = []
-
-  for (let i = 0; i < agendaDoDia.length; i++) {
-    // Coloco todas as datas lá dentro
-    datasDisponiveisDaSala.push(agendaDoDia[i].Data)
-  }
-
-  const dateIndex = datasDisponiveisDaSala.indexOf(conversorData(reservation.date))
-
-  // console.log(dateIndex)
-
-  // console.log(agendaHorariosDisponiveis[roomIndexAvailableSchedule].schedule[0])
-  const existingHoursRoom = agendaHorariosDisponiveis[roomIndexAvailableSchedule].schedule[dateIndex].HorariosDisponiveis
-
-  if (!existingHoursRoom.includes(reservation.startReservation) || !existingHoursRoom.includes(reservation.endReservation)) {
-    throw new Error("Horário não existe")
-  }
+  agendaSala(reservation, reservedRoomID)
 }
 
 // Função que irá validar a reserva contendo todas as outras validações
 export function validateReservation(reservation, createdReservations) {
-  const date = reservation.date
+  // const date = reservation.date
   dateCheck(reservation)
 
   isStartTimeAfterEndTime(reservation.startReservation, reservation.endReservation)
