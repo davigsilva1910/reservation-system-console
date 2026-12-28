@@ -211,7 +211,7 @@ const reservations = [
     reason: "Product Demo",
     date: diasAPartirDeHoje(5),
     peopleQuantity: 5,
-    status: "CONFIRMED"
+    status: "PENDING"
   },
   {
     ID: "99999999-9999-9999-9999-999999999923",
@@ -241,7 +241,7 @@ const reservations = [
     reason: "Strategy Meeting",
     date: diasAPartirDeHoje(5),
     peopleQuantity: 22,
-    status: "CONFIRMED"
+    status: "CANCELED"
   }
 ];
 

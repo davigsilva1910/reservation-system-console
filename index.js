@@ -1,13 +1,11 @@
-import { agendaHorariosDisponiveis } from "./agenda.js"
-import { createReservation } from "./utils.js";
-import { validateReservation } from './validations.js'
+import { createReservation, reservasCriadas, carregarReservasExistentes } from "./utils.js";
 import { reservations } from "./reservationsMock.js";
-import { rooms } from "./room.js";
 
-export const reservasCriadas = []; // Array de reservas criadas
 
-for(let i = 0; i < reservations.length; i++) {
-  createReservation(reservations[i])
-}
+carregarReservasExistentes(reservations);
 
-console.log(reservasCriadas)
+// console.log(reservasCriadas);
+
+// createReservation(reservations[0])
+
+// console.log(reservasCriadas)
