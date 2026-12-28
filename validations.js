@@ -4,7 +4,7 @@ import { rooms } from "./room.js";
 import { maximoDiasFuturos } from "./agenda.js";
 import { agendaHorariosDisponiveis } from "./agenda.js";
 
-const { agora: hoje, dataAtual } = dataEHoraAtual();
+// const { agora: hoje, dataAtual } = dataEHoraAtual();
 
 // Verifica se o horário de inicio da reserva é maior que o horário final
 function isStartTimeAfterEndTime(start, end) {
