@@ -1,7 +1,7 @@
 import { conversorData, dataEHoraAtual } from "./utils.js";
 import { DateTime } from "luxon";
 import { rooms } from "./room.js";
-import { maximoDiasFuturos } from "./agenda.js";
+import { maximoDiasFuturos } from "./config.js";
 import { agendaHorariosDisponiveis } from "./agenda.js";
 
 // const { agora: hoje, dataAtual } = dataEHoraAtual();
