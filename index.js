@@ -1,14 +1,33 @@
-import { createReservation, reservasCriadas, carregarReservasExistentes } from "./utils.js";
+import { createReservation, reservasCriadas, carregarReservasExistentes, initializeRooms } from "./utils.js";
 import { reservations } from "./reservationsMock.js";
+import { initializeAgenda } from "./agenda.js";
+import { rooms } from "./room.js";
 import { DateTime } from "luxon";
+
+// Valida as salas
+const salasValidadas = initializeRooms(rooms);
+
+// Inicializa as agendas
+initializeAgenda(salasValidadas); // Criar uma mensagem de erro para quando não estiver sendo chamada
+
 
 // Carrega mock de reservas já existentes
 carregarReservasExistentes(reservations);
 
+console.log(reservasCriadas)
+console.log("Quantidade de reservas criadas: " + reservasCriadas.length )
+console.log("============================================================")
+console.log("============================================================")
+console.log("============================================================")
+console.log("============================================================")
+console.log("============================================================")
+console.log("============================================================")
+console.log("============================================================")
+
 const dataReserva = DateTime.now()
-  .setZone("America/Sao_Paulo")
-  .plus({ days: 6 })
-  .toISODate();
+.setZone("America/Sao_Paulo")
+.plus({ days: 6 })
+.toISODate();
 
 // Exemplos de novas reservas
 const exemplosReservas = [
@@ -47,3 +66,5 @@ for (const reserva of exemplosReservas) {
 
 // Exibe todas as reservas criadas
 console.log("Reservas registradas:", reservasCriadas);
+
+console.log("Quantidade de reservas criadas: " + reservasCriadas.length )
