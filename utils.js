@@ -181,10 +181,155 @@ function secondsToHMS(totalSeconds) {
   return `${sign}${h}:${m}:${s}`;
 }
 
+function validateRoom(room) {
+  // ID
+  if (typeof room.ID !== "string") {
+    throw new Error("O ID da sala deve ser uma string");
+  }
+
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  if (!uuidRegex.test(room.ID)) {
+    throw new Error("O ID da sala deve possuir um formato UUID válido");
+  }
+
+
+  // HORÁRIOS
+  if (typeof room.openHour !== "string" || typeof room.closeHour !== "string") {
+    throw new Error("Os horários devem vir como string")
+  }
+
+  const timeRegex = /^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/;
+
+  if (!timeRegex.test(room.openHour) || !timeRegex.test(room.closeHour)) {
+    throw new Error("O formato do horário deve ser 'HH:mm:ss'")
+  }
+
+  // Verificação se horário de abertura é maior que o horário de fechamento da sala
+  if (room.openHour >= room.closeHour) {
+    throw new Error("O horário de abertura não pode ser igual ou maior que o horário de fechamento")
+  }
+
+  // Conversão de horário da sala para segundos e definição de tempo minimo de abertura
+  const diffSeconds = timeToSeconds(room.closeHour) - timeToSeconds(room.openHour);
+  const minDurationSeconds = timeToSeconds("04:00:00");
+
+  // Verificação de tempo de funcionamento de sala
+  if (diffSeconds < minDurationSeconds) {
+    throw new Error("A sala funciona por menos de 4 horas");
+  }
+
+  // STATUS
+  // Status de salas válidos
+  const validStatus = ["AVAILABLE", "MAINTENANCE", "INACTIVE"]
+
+  // Verificação de status de sala
+  if (!validStatus.includes(room.status)) {
+    throw new Error(`O status ${room.status} não é válido. Os status válidos são: AVAILABLE, MAINTENANCE e INACTIVE`)
+  }
+
+
+  // CAPACIDADE
+  if (typeof room.capacity !== "number") {
+    throw new Error("O valor da capacidade da sala deve ser do tipo número")
+  }
+
+  if (room.capacity < 1) {
+    throw new Error("A sala não pode ter capacidade menor que 1")
+  }
+
+  if (!Number.isInteger(room.capacity)) {
+    throw new Error("A capacidade deve ser um número inteiro")
+  }
+
+  if (!Number.isFinite(room.capacity)) {
+    throw new Error("A capacidade da sala deve ser um número finito");
+  }
+
+  // NÚMERO DA SALA (number)
+  if (typeof room.number !== "number") {
+    throw new Error("O valor do número da sala deve ser do tipo número")
+  }
+
+  if (room.number < 1) {
+    throw new Error("O número da sala não pode ser 0 ou negativo")
+  }
+
+  if (!Number.isInteger(room.number)) {
+    throw new Error("O número da sala deve ser um número inteiro")
+  }
+
+  if (!Number.isFinite(room.number)) {
+    throw new Error("O número da sala deve ser um número finito");
+  }
+
+  // ANDAR
+  if (typeof room.floor !== "string") {
+    throw new Error("O campo andar deve ser uma string")
+  }
+
+  const floorRegex = /^\d+$/
+
+  if (!floorRegex.test(room.floor)) {
+    throw new Error("O campo andar deve conter apenas números")
+  }
+}
+
+function checkRequiredRoomFields(room) {
+  // ID
+  if (typeof room.ID !== "string" || room.ID.trim() === "") {
+    throw new Error("O ID da sala é obrigatório");
+  }
+
+  // Number
+  if (typeof room.number !== "number" || room.number === "") {
+    throw new Error("O número da sala é obrigatório");
+  }
+
+  // Andar
+  if (typeof room.floor !== "string" || room.floor.trim() === "") {
+    throw new Error("O andar da sala é obrigatório");
+  }
+
+  // Capacidade
+  if (typeof room.capacity !== "number" || room.capacity === "") {
+    throw new Error("A capacidade da sala é obrigatório");
+  }
+
+  // Horário de abertura
+  if (typeof room.openHour !== "string" || room.openHour.trim() === "") {
+    throw new Error("O horário de abertura da sala é obrigatório");
+  }
+
+  // Horário de fechamento
+  if (typeof room.closeHour !== "string" || room.closeHour.trim() === "") {
+    throw new Error("O horário de fechamento da sala é obrigatório");
+  }
+
+  // Status
+  if (typeof room.status !== "string" || room.status.trim() === "") {
+    throw new Error("O status da sala é obrigatório");
+  }
+}
+
 export function initializeRooms(rooms) {
+  if (!Array.isArray(rooms)) {
+    throw new Error("As salas devem estar dentro de um array")
+  }
+
   // Verifica se há salas cadastradas
   if (rooms.length < 1) {
     throw new Error("Não há salas disponiveis")
+  }
+
+  // Validações de valor de capacidade, horário de abertura e fechamento, status
+  for (const room of rooms) {
+    if (typeof room !== "object" || room === null || Array.isArray(room)) {
+      throw new Error("Cada sala deve ser um objeto válido");
+    }
+
+    checkRequiredRoomFields(room)
+    validateRoom(room);
   }
 
   // Verifica se possui ID duplicado e se o número da sala já existe em outro ID
@@ -202,77 +347,6 @@ export function initializeRooms(rooms) {
     }
   }
 
-
-  // Validações de valor de capacidade, horário de abertura e fechamento, status
-  for (const room of rooms) {
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-    if (typeof room.ID !== "string") {
-      throw new Error("O ID da sala deve ser uma string");
-    }
-
-    if (!uuidRegex.test(room.ID)) {
-      throw new Error("O ID da sala deve possuir um formato UUID válido");
-    }
-
-    if (typeof room.openHour !== "string" || typeof room.closeHour !== "string" ) {
-      throw new Error("Os horários devem vir como string")
-    }
-
-    const timeRegex = /^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/;
-
-    if(!timeRegex.test(room.openHour) || !timeRegex.test(room.closeHour)) {
-      throw new Error("O formato do horário deve ser 'HH:mm:ss'")
-    }
-
-    // Verificação se horário de abertura é maior que o horário de fechamento da sala
-    if (room.openHour >= room.closeHour) {
-      throw new Error("O horário de abertura não pode ser igual ou maior que o horário de fechamento")
-    }
-
-    // Conversão de horário da sala para segundos e definição de tempo minimo de abertura
-    const diffSeconds = timeToSeconds(room.closeHour) - timeToSeconds(room.openHour);
-    const minDurationSeconds = timeToSeconds("04:00:00");
-
-    // Verificação de tempo de funcionamento de sala
-    if (diffSeconds < minDurationSeconds) {
-      throw new Error("A sala funciona por menos de 4 horas");
-    }
-
-    // Status de salas válidos
-    const validStatus = ["AVAILABLE", "MAINTENANCE", "INACTIVE"]
-
-    // Verificação de status de sala
-    if (!validStatus.includes(room.status)) {
-      throw new Error(`O status ${room.status} não é válido. Os status válidos são: AVAILABLE, MAINTENANCE e INACTIVE`)
-    }
-
-    if (typeof room.capacity !== "number") {
-      throw new Error("O valor da capacidade da sala deve ser do tipo número")
-    }
-
-    if (typeof room.number !== "number") {
-      throw new Error("O valor do número da sala deve ser do tipo número")
-    }
-
-    if (room.capacity < 1) {
-      throw new Error("A sala não pode ter capacidade menor que 1")
-    }
-
-    if (room.number < 1) {
-      throw new Error("O número da sala não pode ser 0 ou negativo")
-    }
-
-    if (typeof room.floor !== "string") {
-      throw new Error("O campo andar deve ser uma string")
-    }
-
-    const floorRegex = /^\d+$/
-
-    if (!floorRegex.test(room.floor)) {
-      throw new Error("O campo andar deve conter apenas números")
-    }
-  }
 
   return rooms;
 
