@@ -57,22 +57,29 @@ function checkAgendaInterval(horarios, horaInicio, horaFim, expectedIntervalSeco
     throw new Error("O horário de fim deve ser maior que o horário de início.");
   }
 
-  if ((horaFimEmSegundos - horaInicioEmSegundos) % expectedIntervalSeconds !== 0) {
+  const duracaoTotal = horaFimEmSegundos - horaInicioEmSegundos
+  if (duracaoTotal % expectedIntervalSeconds !== 0) {
     throw new Error("A duração da reserva deve ser múltipla do intervalo da grade.");
   }
 
-  const slotsSet = new Set(horarios);
+  // duracaoTotal conta com a diferença de horários em segundos, 
+  // ou seja, dividindo por intervalo esperado, encontramos o valor de blocos
+  const qtdBlocos = duracaoTotal / expectedIntervalSeconds;
+  const indiceInicio = horarios.indexOf(horaInicio);
 
-  if (!slotsSet.has(horaInicio)) {
-    throw new Error(`Horário de início (${horaInicio}) não encontrado nos horários disponíveis.`);
+  if (indiceInicio === -1) {
+    throw new Error(`Horário de início (${horaInicio}) não encontrado na agenda.`);
   }
 
-  for (let t = horaInicioEmSegundos; t < horaFimEmSegundos; t += expectedIntervalSeconds) {
-    const slotAtual = secondsToHMS(t);
+  // Caso a quantidade de blocos seja 1 (i = 0) ele olha apenas para horarios[indiceInicio]
+  for (let i = 0; i < qtdBlocos; i++) {
+    const slotAtual = horarios[indiceInicio + i];
+    const esperadoEmSegundos = horaInicioEmSegundos + i * expectedIntervalSeconds;
 
-    if (!slotsSet.has(slotAtual)) {
+    // Se não há slot na posição ou o horário pulou (ex.: 11:00 -> 12:30), há bloqueio/lacuna
+    if (!slotAtual || timeToSeconds(slotAtual) !== esperadoEmSegundos) {
       throw new Error(
-        `Horário indisponível entre ${horaInicio} e ${horaFim}: falta o bloco começando em ${slotAtual}.`
+        `Horário indisponível entre ${horaInicio} e ${horaFim}: falta o bloco das ${secondsToHMS(esperadoEmSegundos)}.`
       );
     }
   }
@@ -368,7 +375,7 @@ export function initializeRooms(rooms) {
   // Verifica se possui ID duplicado e se o número da sala já existe em outro ID
   for (let i = 0; i < rooms.length - 1; i++) {
     const firstRoomID = rooms[i].ID
-    const firstNumberRoom = rooms[i].numeber
+    const firstNumberRoom = rooms[i].number
     for (let j = i + 1; j < rooms.length; j++) {
       if (rooms[j].ID === firstRoomID) {
         throw new Error(`A sala ${rooms[j].number} já possui o ID cadastrado anteriormente em outra sala`)
