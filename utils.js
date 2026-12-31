@@ -1,6 +1,7 @@
 import { agendaHorariosDisponiveis } from "./agenda.js"
 import { rooms } from "./room.js";
 import { validateReservation } from './validations.js'
+import { statusQueBloqueiam } from "./config.js";
 
 // Função para formatação de horário
 export function formatHour(startHour, startMinute, startSecond) {
@@ -34,6 +35,52 @@ export function dataEHoraAtual() {
   }
 }
 
+export function timeToSeconds(timeStr) {
+  const [h, m, s = 0] = timeStr.split(":").map(Number);
+  return h * 3600 + m * 60 + s;
+}
+
+function secondsToHMS(totalSeconds) {
+  const sign = totalSeconds < 0 ? "-" : "";
+  const abs = Math.abs(Math.floor(totalSeconds));
+  const h = String(Math.floor(abs / 3600)).padStart(2, "0");
+  const m = String(Math.floor((abs % 3600) / 60)).padStart(2, "0");
+  const s = String(abs % 60).padStart(2, "0");
+  return `${sign}${h}:${m}:${s}`;
+}
+
+function checkAgendaInterval(horarios, horaInicio, horaFim, expectedIntervalSeconds = 1800) {
+  const horaInicioEmSegundos = timeToSeconds(horaInicio);
+  const horaFimEmSegundos = timeToSeconds(horaFim);
+
+  if (horaFimEmSegundos <= horaInicioEmSegundos) {
+    throw new Error("O horário de fim deve ser maior que o horário de início.");
+  }
+
+  if ((horaFimEmSegundos - horaInicioEmSegundos) % expectedIntervalSeconds !== 0) {
+    throw new Error("A duração da reserva deve ser múltipla do intervalo da grade.");
+  }
+
+  const slotsSet = new Set(horarios);
+
+  if (!slotsSet.has(horaInicio)) {
+    throw new Error(`Horário de início (${horaInicio}) não encontrado nos horários disponíveis.`);
+  }
+
+  for (let t = horaInicioEmSegundos; t < horaFimEmSegundos; t += expectedIntervalSeconds) {
+    const slotAtual = secondsToHMS(t);
+
+    if (!slotsSet.has(slotAtual)) {
+      throw new Error(
+        `Horário indisponível entre ${horaInicio} e ${horaFim}: falta o bloco começando em ${slotAtual}.`
+      );
+    }
+  }
+
+  return true;
+}
+
+
 // bloqueioHorarioAgenda(reservation)
 function bloqueioHorarioAgenda(reservation) {
   const agendaSala = agendaHorariosDisponiveis.find(
@@ -58,6 +105,9 @@ function bloqueioHorarioAgenda(reservation) {
   }
 
   const horariosDisponiveisNaAgendaDoDia = agendaData.HorariosDisponiveis;
+
+  checkAgendaInterval(horariosDisponiveisNaAgendaDoDia, reservation.startReservation, reservation.endReservation)
+
 
   const indiceHoraInicialDaReserva =
     horariosDisponiveisNaAgendaDoDia.indexOf(reservation.startReservation);
@@ -88,7 +138,6 @@ function bloqueioHorarioAgenda(reservation) {
 export const reservasCriadas = []
 
 export function createReservation(reservation) {
-
   validateReservation(reservation, reservasCriadas)
 
   const horarioBloqueado = bloqueioHorarioAgenda(reservation);
@@ -137,8 +186,6 @@ export function carregarReservasExistentes(reservations) {
     }
 
     // 3. Verificar se o status da reserva bloqueia horários
-    const statusQueBloqueiam = ["CONFIRMED", "PENDING"];
-
     if (!statusQueBloqueiam.includes(reservation.status)) {
       console.warn(`Reserva ${reservation.ID} ignorada: status ${reservation.status}.`);
       continue;
@@ -165,20 +212,6 @@ export function carregarReservasExistentes(reservations) {
   }
 
   return reservasCriadas;
-}
-
-function timeToSeconds(timeStr) {
-  const [h, m, s = 0] = timeStr.split(":").map(Number);
-  return h * 3600 + m * 60 + s;
-}
-
-function secondsToHMS(totalSeconds) {
-  const sign = totalSeconds < 0 ? "-" : "";
-  const abs = Math.abs(Math.floor(totalSeconds));
-  const h = String(Math.floor(abs / 3600)).padStart(2, "0");
-  const m = String(Math.floor((abs % 3600) / 60)).padStart(2, "0");
-  const s = String(abs % 60).padStart(2, "0");
-  return `${sign}${h}:${m}:${s}`;
 }
 
 function validateRoom(room) {
@@ -335,7 +368,7 @@ export function initializeRooms(rooms) {
   // Verifica se possui ID duplicado e se o número da sala já existe em outro ID
   for (let i = 0; i < rooms.length - 1; i++) {
     const firstRoomID = rooms[i].ID
-    const firstNumberRoom = rooms[i].number
+    const firstNumberRoom = rooms[i].numeber
     for (let j = i + 1; j < rooms.length; j++) {
       if (rooms[j].ID === firstRoomID) {
         throw new Error(`A sala ${rooms[j].number} já possui o ID cadastrado anteriormente em outra sala`)

@@ -8,7 +8,9 @@ import { DateTime } from "luxon";
 const salasValidadas = initializeRooms(rooms);
 
 // Inicializa as agendas
-initializeAgenda(salasValidadas); // Criar uma mensagem de erro para quando não estiver sendo chamada
+const agendas = initializeAgenda(salasValidadas); // Criar uma mensagem de erro para quando não estiver sendo chamada
+
+console.log(agendas[2].schedule[6])
 
 
 // Carrega mock de reservas já existentes
@@ -68,3 +70,5 @@ for (const reserva of exemplosReservas) {
 console.log("Reservas registradas:", reservasCriadas);
 
 console.log("Quantidade de reservas criadas: " + reservasCriadas.length )
+
+console.log(agendas[2].schedule[6])
